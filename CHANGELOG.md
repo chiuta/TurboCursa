@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Local leaderboard: finished runs are kept (ten best per stage and mode) in the text file `~/.turbocursa_scores`; `--scores` prints it (`src/scores.rs`, tested including hostile files). README line in the 8 languages (AI-assisted translations, not natively proofread).
+
 ## 1.20.0
 
 ### Fixed (adversarial audit)

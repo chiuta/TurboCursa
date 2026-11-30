@@ -70,6 +70,7 @@ Minden országnak saját versenyautója van: nemzeti színekkel festett (közel�
 - **Jelvények és gyűjtemények** — 25 jelvény és gyűjtemény a vezetett osztályokról, időjárásokról, útfelületekről, napszakokról és országokról.
 - **Napi kihívás** — `--daily` / `?daily`: mindenkinek ugyanaz a szakasz, jármű és körülmény, rövid eredménykóddal az összehasonlításhoz.
 - **Szellem** — a szakaszon elért legjobb futamod ciánszínű szellemként ismétlődik az időkülönbséggel (mentés: `~/.turbocursa_ghost_*` vagy `localStorage`; leginkább rögzített maggal vagy a nap szakaszán hasznos).
+- **Helyi ranglista** — minden befejezett futam bekerül egy egyszerű szövegfájlba is, `~/.turbocursa_scores` (szakaszonként és módonként a tíz legjobb idő, soronként `TS1 mód mag ezredmásodperc pontszám`). A `--scores` kiírja. Semmi nem megy sehová; a fájl másolható vagy kinyomtatható.
 - **Rally** — `--rally` / `?mode=rally`: öt szakasz hajnaltól éjszakáig, változó időjárással és útfelülettel; a sérülés, az üzemanyag és a gumikopás átvihető; a szervizparkban töltött percek hozzáadódnak az időhöz; a végső helyezést 15 szimulált csapattal szemben számoljuk.
 - **Fotómód** — P szabad kamera (a nyilak mozgatják), H megjeleníti vagy elrejti a HUD-ot, C PNG-t ment (`turbocursa_photo_N.png`; böngészőben letöltődik).
 - **Vezérlés** — billentyűzet, érintőgombok, játékvezérlő a böngészőben (kar vagy iránykereszt kormányoz, RT/A gáz, LT/B fék, X turbó, Start enter, Select vissza, LB/RB fokozatok, Y kézi) és döntéses kormányzás telefonon (⟲ gomb).

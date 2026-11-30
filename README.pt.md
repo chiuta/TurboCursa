@@ -70,6 +70,7 @@ Cada país tem o seu carro de corrida: uma pintura com as cores nacionais (aprox
 - **Insígnias e coleções** — 25 insígnias e uma coleção de classes, climas, pisos, momentos do dia e países conduzidos.
 - **Desafio diário** — `--daily` / `?daily`: a mesma etapa, o mesmo veículo e as mesmas condições para todos, com um código curto de resultado para comparar.
 - **Fantasma** — a sua melhor corrida numa etapa é repetida como um fantasma ciano com a diferença de tempo (guardado em `~/.turbocursa_ghost_*` ou `localStorage`; mais útil com semente fixa ou na etapa do dia).
+- **Classificação local** — cada corrida terminada é também acrescentada a um ficheiro de texto `~/.turbocursa_scores` (os dez melhores tempos por etapa e modo, uma linha `TS1 modo semente milissegundos pontuação` cada). `--scores` mostra-o. Nada é enviado para lado nenhum; o ficheiro pode ser copiado ou impresso.
 - **Rali** — `--rally` / `?mode=rally`: cinco etapas do amanhecer à noite com clima e piso variáveis; danos, combustível e desgaste dos pneus transitam; os minutos no parque de assistência somam ao tempo; a classificação final é calculada contra 15 equipas simuladas.
 - **Modo foto** — P câmara livre (as setas movem-na), H mostra ou esconde o HUD, C guarda um PNG (`turbocursa_photo_N.png`; no navegador é descarregado).
 - **Controlos** — teclado, botões táteis, comando no navegador (sticks ou cruzeta viram, RT/A acelerar, LT/B travar, X turbo, Start enter, Select voltar, LB/RB mudanças, Y manual) e direção por inclinação no telemóvel (botão ⟲).

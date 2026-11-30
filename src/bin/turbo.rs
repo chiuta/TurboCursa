@@ -115,6 +115,31 @@ fn ghost_file(g: &Game) -> std::path::PathBuf {
         .join(format!(".turbocursa_ghost_{}_{}", g.mode as u8, g.seed))
 }
 
+fn scores_file() -> std::path::PathBuf {
+    std::env::var("HOME")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_default()
+        .join(".turbocursa_scores")
+}
+
+/// Adds a finished run to the local leaderboard file (`--scores` prints it).
+fn save_score(g: &Game) {
+    use turbocursa::scores::{millis_of, Board, Entry};
+    if g.state != State::Finished {
+        return;
+    }
+    let mut board = Board::parse(&read_small(scores_file()).unwrap_or_default());
+    let entry = Entry {
+        mode: g.mode as u8,
+        seed: g.seed,
+        millis: millis_of(g.elapsed),
+        score: g.score,
+    };
+    if board.add(entry).is_some() {
+        let _ = write_atomic(scores_file(), board.to_text());
+    }
+}
+
 fn load_ghost(g: &mut Game) {
     let txt = read_small(ghost_file(g)).unwrap_or_default();
     g.set_ghost(turbocursa::ghost::Ghost::decode(&txt));
@@ -205,6 +230,7 @@ const KNOWN_FLAGS: &[&str] = &[
     "--qualify",
     "--rally",
     "--rank",
+    "--scores",
     "--secret",
     "--seed",
     "--setup",
@@ -230,7 +256,7 @@ Versus:  --versus  --cpu  --players 3|4 [--humans N]  --pack 8-16 [--inverted] [
 Car:     --car RO  --class sports|sedan|city|truck|...  --level easy|normal|hard|expert|insane
 World:   --weather clear|rain|storm|fog|snow|...|auto  --surface asphalt|icelake|...|auto  --time auto|dawn|day|dusk|night
 Access:  --colorblind protan|deutan|tritan|contrast  --assist 0-3  --slow 40-100  --calm (reduced motion)  --hd or --res hd|2k|3k|4k|8k (sharp upscale, borderless)  --large  --lang en|ro|fr|it|es|pt|de|hu
-Extras:  --demo (the pilot drives every level)  --garage  --music 0-3  --mph  --keys 0-3  --seed N  --nopick
+Extras:  --demo (the pilot drives every level)  --garage  --music 0-3  --mph  --keys 0-3  --seed N  --scores (local leaderboard)  --nopick
 Other:   -h, --help  -V, --version
 
 In a race: arrows steer, Space turbo, Esc pause (Enter restarts, Esc resumes), P photo mode.
@@ -462,6 +488,16 @@ fn main() {
                 }
             }
             None => eprintln!("invalid ghost code"),
+        }
+        return;
+    }
+    // --scores: print the local leaderboard (file ~/.turbocursa_scores)
+    if args.iter().any(|a| a == "--scores") {
+        let b = turbocursa::scores::Board::parse(&read_small(scores_file()).unwrap_or_default());
+        if b.all().is_empty() {
+            println!("no finished runs saved yet");
+        } else {
+            print!("{}", b.render());
         }
         return;
     }
@@ -1035,6 +1071,7 @@ fn main() {
                     finished_game = Some(GameResult::from_game(g));
                     last_score = Some((g.score, g.elapsed));
                     save_ghost(g);
+                    save_score(g);
                 }
                 turbocursa::access::set_prev_best(if demo.is_some() { 0 } else { run_prev });
                 render::render(g, &mut fb);

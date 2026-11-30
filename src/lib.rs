@@ -37,6 +37,7 @@ pub mod pursuit;
 pub mod rally;
 pub mod render;
 pub mod rng;
+pub mod scores;
 pub mod settings;
 pub mod share;
 pub mod showcase;

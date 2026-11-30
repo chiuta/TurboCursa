@@ -67,6 +67,7 @@ Every country has its own race car: a livery painted from its national colours (
 - **Badges and collections** — 25 badges and a collection of classes, weathers, surfaces, times of day and countries driven.
 - **Daily challenge** — `--daily` / `?daily`: the same stage, vehicle and conditions for everybody, with a short result code to compare.
 - **Ghost** — your best run on a stage is replayed as a cyan ghost with a time gap (saved in `~/.turbocursa_ghost_*` or `localStorage`; best on a fixed seed or the daily stage).
+- **Local leaderboard** — every finished run is also added to a plain-text file `~/.turbocursa_scores` (the ten best times per stage and mode, one line `TS1 mode seed milliseconds score` each). `--scores` prints it. Nothing is sent anywhere; copy or print the file as you like.
 - **Rally** — `--rally` / `?mode=rally`: five stages from dawn to night with changing weather and surface; damage, fuel and tyre wear carry over; service-park minutes count against you; the final position is worked out against 15 simulated crews.
 - **Photo mode** — P free camera (arrows move it), H shows or hides the HUD, C saves a PNG (`turbocursa_photo_N.png`; in the browser it downloads).
 - **Controls** — keyboard, touch buttons, gamepad in the browser (sticks or d-pad steer, RT/A gas, LT/B brake, X turbo, Start enter, Select back, LB/RB gears, Y manual) and tilt steering on phones (the ⟲ button).

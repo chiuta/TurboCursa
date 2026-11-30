@@ -70,6 +70,7 @@ Ogni paese ha la sua auto da corsa: una livrea dipinta con i colori nazionali (a
 - **Distintivi e collezioni** — 25 distintivi e una collezione di classi, meteo, fondi, momenti del giorno e paesi guidati.
 - **Sfida del giorno** — `--daily` / `?daily`: stessa tappa, stesso veicolo e stesse condizioni per tutti, con un breve codice del risultato da confrontare.
 - **Fantasma** — la tua corsa migliore su una tappa viene riproposta come fantasma ciano con il distacco (salvato in `~/.turbocursa_ghost_*` o `localStorage`; utile soprattutto con seme fisso o con la tappa del giorno).
+- **Classifica locale** — ogni corsa terminata viene aggiunta anche a un file di testo `~/.turbocursa_scores` (i dieci tempi migliori per tappa e modalità, una riga `TS1 modalità seme millisecondi punteggio` ciascuno). `--scores` lo stampa. Nulla viene inviato altrove; il file si può copiare o stampare.
 - **Rally** — `--rally` / `?mode=rally`: cinque tappe dall'alba alla notte con meteo e fondo variabili; danni, carburante e usura delle gomme restano; i minuti nel parco assistenza si sommano al tempo; la classifica finale è calcolata contro 15 equipaggi simulati.
 - **Modalità foto** — P telecamera libera (le frecce la muovono), H mostra o nasconde l'HUD, C salva un PNG (`turbocursa_photo_N.png`; nel browser viene scaricato).
 - **Comandi** — tastiera, pulsanti touch, gamepad nel browser (stick o croce direzionale sterzano, RT/A gas, LT/B freno, X turbo, Start invio, Select indietro, LB/RB marce, Y manuale) e sterzo a inclinazione sul telefono (pulsante ⟲).

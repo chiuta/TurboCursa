@@ -70,6 +70,7 @@ Fiecare țară are propria mașină de curse: o livrea pictată din culorile na�
 - **Insigne și colecții** — 25 de insigne și o colecție de clase, vremi, terenuri, momente ale zilei și țări conduse.
 - **Provocarea zilei** — `--daily` / `?daily`: aceeași etapă, același vehicul și aceleași condiții pentru toți, cu un cod scurt de rezultat pentru comparație.
 - **Fantomă** — cea mai bună cursă pe o etapă este redată ca o fantomă cyan cu diferența de timp (salvată în `~/.turbocursa_ghost_*` sau `localStorage`; util mai ales cu seed fix sau pe etapa zilei).
+- **Clasament local** — fiecare cursă terminată se adaugă și într-un fișier text simplu `~/.turbocursa_scores` (cele mai bune zece timpuri pe etapă și mod, câte o linie `TS1 mod sămânță milisecunde scor`). `--scores` îl afișează. Nimic nu se trimite nicăieri; fișierul poate fi copiat sau tipărit.
 - **Raliu** — `--rally` / `?mode=rally`: cinci etape de la zori până noaptea, cu vreme și teren schimbătoare; avariile, combustibilul și uzura anvelopelor se păstrează; minutele din parcul de service se adaugă la timp; clasamentul final se calculează față de 15 echipaje simulate.
 - **Mod foto** — P cameră liberă (săgețile o mută), H arată sau ascunde HUD-ul, C salvează un PNG (`turbocursa_photo_N.png`; în browser se descarcă).
 - **Comenzi** — tastatură, butoane tactile, gamepad în browser (manetele sau crucea direcțională virează, RT/A accelerație, LT/B frână, X turbo, Start enter, Select înapoi, LB/RB trepte, Y manual) și virare prin înclinarea telefonului (butonul ⟲).
