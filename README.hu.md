@@ -119,4 +119,4 @@ Közreműködés: lásd a CONTRIBUTING.md fájlt (clean-room szabályok; játék
 
 ## Licenc
 
-MIT — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).
+Apache-2.0 — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).

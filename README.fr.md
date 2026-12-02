@@ -119,4 +119,4 @@ Contribuer : voir CONTRIBUTING.md (règles clean-room ; rapports de playtest et 
 
 ## Licence
 
-MIT — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).
+Apache-2.0 — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).

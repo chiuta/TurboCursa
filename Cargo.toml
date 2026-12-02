@@ -3,7 +3,7 @@ name = "turbocursa"
 version = "1.20.1"
 edition = "2021"
 description = "Clean-room pseudo-3D arcade racing game: original code, art and name"
-license = "MIT"
+license = "Apache-2.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

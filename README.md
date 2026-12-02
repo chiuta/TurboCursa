@@ -116,7 +116,7 @@ Contributing: see CONTRIBUTING.md (clean-room rules; playtest and old-Linux repo
 
 ## License
 
-MIT — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).
+Apache-2.0 — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).
 
 ## Graphics
 640x400 software renderer (no GPU, no dependencies): segment-projected road, parallax sky with sun/moon,
