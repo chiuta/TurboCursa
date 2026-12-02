@@ -87,7 +87,7 @@ Every country has its own race car: a livery painted from its national colours (
 
 We compared TURBOCURSA in November 2026 with the open-source and commercial pseudo-3D racers we could find. Facts come from public pages; the verdicts are ours, and since we wrote the code, read them with that in mind.
 
-- Where it wins: MIT licence and no assets from any other game (Cannonball needs the original ROMs and its libretro core is non-commercial; javascript-racer is a small tutorial), one codebase for desktop and browser, 8 languages, a binary of about 2.5 MB and about 200 automated tests.
+- Where it wins: Apache-2.0 licence and no assets from any other game (Cannonball needs the original ROMs and its libretro core is non-commercial; javascript-racer is a small tutorial), one codebase for desktop and browser, 8 languages, a binary of about 2.5 MB and about 200 automated tests.
 - On modes it is level with the commercial retro racers: career, championships, country tours, daily and weekly challenges, rally, 3–4 player split screen, ghosts, a stage designer and twelve curated stages.
 - Where it loses: picture and art. The base image is 640×400 scaled up and the vehicles are simple shapes, far from the polish of Slipstream or the 4K look of Horizon Chase.
 - Where it loses: proof. One author and a first release in November 2026, with no outside playtesters, while the commercial games have thousands of player reviews and years of tuning.

@@ -90,7 +90,7 @@ Minden országnak saját versenyautója van: nemzeti színekkel festett (közel�
 
 2026 novemberében összehasonlítottuk a TURBOCURSA játékot a megtalált nyílt forráskódú és kereskedelmi pszeudo-3D autóversenyekkel. A tények nyilvános oldalakról származnak; az értékelés a miénk, és mivel mi írtuk a kódot, ezzel a fenntartással olvasd.
 
-- Ahol nyer: MIT licenc és semmi más játékból származó erőforrás (a Cannonballhoz az eredeti ROM-ok kellenek, libretro magja nem kereskedelmi; a javascript-racer egy kis oktatóprogram), ugyanaz a kód asztali gépre és böngészőbe, 8 nyelv, nagyjából 2,5 MB-os bináris és nagyjából 200 automatikus teszt.
+- Ahol nyer: Apache-2.0 licenc és semmi más játékból származó erőforrás (a Cannonballhoz az eredeti ROM-ok kellenek, libretro magja nem kereskedelmi; a javascript-racer egy kis oktatóprogram), ugyanaz a kód asztali gépre és böngészőbe, 8 nyelv, nagyjából 2,5 MB-os bináris és nagyjából 200 automatikus teszt.
 - A módokban egyenrangú a kereskedelmi retró versenyjátékokkal: karrier, bajnokságok, országtúrák, napi és heti kihívások, ralli, osztott képernyő 3–4 játékosnak, szellemek, szakasztervező és tizenkét válogatott szakasz.
 - Ahol veszít: kép és grafika. Az alapkép 640×400-as, felnagyítva, a járművek egyszerű formák, messze a Slipstream csiszoltságától vagy a Horizon Chase 4K megjelenésétől.
 - Ahol veszít: bizonyítékok. Egyetlen szerző és az első kiadás 2026 novemberében, külső tesztelők nélkül, míg a kereskedelmi játékoknak több ezer játékosértékelésük és évek hangolása van mögöttük.

@@ -90,7 +90,7 @@ Cada país tiene su propio coche de carreras: una librea pintada con los colores
 
 Comparamos TURBOCURSA, en noviembre de 2026, con los juegos de carreras pseudo-3D de código abierto y comerciales que encontramos. Los hechos vienen de páginas públicas; los veredictos son nuestros y, como escribimos el código, léelos con esa reserva.
 
-- Dónde gana: licencia MIT y ningún recurso de otro juego (Cannonball exige las ROM originales y su núcleo libretro es no comercial; javascript-racer es un pequeño tutorial), un solo código para escritorio y navegador, 8 idiomas, un binario de unos 2,5 MB y unas 200 pruebas automáticas.
+- Dónde gana: licencia Apache-2.0 y ningún recurso de otro juego (Cannonball exige las ROM originales y su núcleo libretro es no comercial; javascript-racer es un pequeño tutorial), un solo código para escritorio y navegador, 8 idiomas, un binario de unos 2,5 MB y unas 200 pruebas automáticas.
 - En modos está a la par de los juegos retro comerciales: carrera, campeonatos, giras por países, retos diarios y semanales, rally, pantalla dividida para 3 o 4, fantasmas, un diseñador de etapas y doce etapas elegidas.
 - Dónde pierde: imagen y arte. La imagen base es de 640×400 ampliada y los vehículos son formas simples, lejos del acabado de Slipstream o del aspecto 4K de Horizon Chase.
 - Dónde pierde: las pruebas. Un solo autor y una primera versión en noviembre de 2026, sin probadores externos, mientras que los juegos comerciales tienen miles de reseñas de jugadores y años de ajuste.
