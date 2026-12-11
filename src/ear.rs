@@ -16,9 +16,13 @@ pub struct Cue {
 }
 
 pub fn cue(g: &Game) -> Cue {
+    // a NaN or infinite state must never reach the speakers (Web Audio refuses non-finite values)
+    let fin = |v: f32| if v.is_finite() { v } else { 0.0 };
+    let x = fin(g.x);
+    let speed = fin(g.speed);
     // x is the car's lateral offset (road edges at about ±1)
-    let pan = (-g.x).clamp(-1.0, 1.0);
-    let hz = 220.0 + (g.speed / crate::game::MAX_SPEED).clamp(0.0, 1.2) * 440.0;
-    let edge = ((g.x.abs() - 0.7) / 0.4).clamp(0.0, 1.0);
+    let pan = (-x).clamp(-1.0, 1.0);
+    let hz = 220.0 + (speed / crate::game::MAX_SPEED).clamp(0.0, 1.2) * 440.0;
+    let edge = ((x.abs() - 0.7) / 0.4).clamp(0.0, 1.0);
     Cue { pan, hz, edge }
 }

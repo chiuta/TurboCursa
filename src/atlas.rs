@@ -6,16 +6,19 @@
 //! really is made of neighbouring hill tiles, and the map can be walked tile by tile.
 use crate::share::StageCode;
 
-/// Hash of a lattice point.
+/// The 32-bit finaliser of MurmurHash3: every input bit changes about half of the output bits.
+fn fmix(mut v: u32) -> u32 {
+    v ^= v >> 16;
+    v = v.wrapping_mul(0x85EB_CA6B);
+    v ^= v >> 13;
+    v = v.wrapping_mul(0xC2B2_AE35);
+    v ^ (v >> 16)
+}
+
+/// Hash of a lattice point. The coordinates are mixed one after the other (a plain XOR of two
+/// products made (x, y) and (-x, -y) collide whenever both were odd).
 fn h(x: i32, y: i32, salt: u32) -> u32 {
-    let mut v = (x as u32).wrapping_mul(0x85EB_CA6B)
-        ^ (y as u32).wrapping_mul(0xC2B2_AE35)
-        ^ salt.wrapping_mul(0x27D4_EB2F);
-    v ^= v >> 15;
-    v = v.wrapping_mul(0x2C1B_3C6D);
-    v ^= v >> 12;
-    v = v.wrapping_mul(0x297A_2D39);
-    v ^ (v >> 15)
+    fmix(fmix(fmix(salt ^ 0x9E37_79B9) ^ x as u32) ^ (y as u32).rotate_left(11))
 }
 
 /// Smooth value noise in 0..1 over the tile grid, with `scale` tiles per lattice cell.

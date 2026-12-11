@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.22.1
+
+### Fixed (adversarial audit of 1.22.0)
+- **Living Atlas: mirrored tiles.** The tile hash XOR-ed two products, so (x, y) and (-x, -y) produced the same stage whenever both were odd (18 of 3,600 tiles in a 60×60 square were exact copies). The hash now mixes the coordinates one after the other (MurmurHash3 finaliser). **Atlas addresses of 1.22.0 lead to different stages now**; no run or code from it is affected because stage codes themselves did not change.
+- **Race by ear: NaN reached the speakers.** `ear::cue` returned NaN pan/pitch for a non-finite car state, which Web Audio refuses; the cue is now always finite and in range.
+- **Stale licence text.** The Portuguese page and README, the German README and `CONTRIBUTING.md` still said "MIT" after the move to Apache-2.0.
+
+### Added
+- `tests/audit_world.rs`: 3,000 hostile strings into every new parser (runs, letters, melodies, texts, stage codes), board names that try to break the Markdown table, hostile numbers into the guides, the Descent, atlas tiles and tunes under every vehicle class and game mode (Endless with Echo too), the longest legal replay, odd stages recorded and replayed bit-exactly, pace notes for all twelve showcase stages, and a collision-free, varied atlas.
+
+### Verified
+- The leaderboard workflow on GitHub's runner replayed the three committed runs, and the table it produced was byte-for-byte the one made here (no commit was needed): the first replay check across two machines. Native against WebAssembly is still unchecked.
+- A replay cannot be used to hang CI: a run ends when the stage clock does, so even the longest legal file finishes in well under a second.
+
 ## 1.22.0
 
 ### Added
@@ -15,7 +29,7 @@
 ### Not verified
 - Speech and the ear tone were checked only for calls made and no page errors in headless Chrome; nobody has listened to them, and no screen reader or blind player has tried them.
 - Lesson thresholds (3 %, 45 reversals a minute, 3 impacts, 10 s) were set from the built-in pilot's runs, not from human play; the pilot passes three of the four.
-- Replays still were not compared between native and WebAssembly; the leaderboard workflow is the first cross-machine check (GitHub's runner against this one).
+- Replays still were not compared between native and WebAssembly.
 - The Descent has been driven only by the pilot.
 - Partitura and the Atlas were never judged by a person for musical or visual quality; the MIDI file was checked for structure only, and nobody has played it.
 
