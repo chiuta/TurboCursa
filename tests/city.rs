@@ -81,6 +81,7 @@ fn light_cycle_and_pedestrians_follow_the_phases() {
         lit: true,
         dir: 1.0,
         period: 9.0,
+        wave: false,
     };
     assert_eq!(l.state(1.0), 0);
     assert_eq!(l.state(GREEN + 0.5), 1);

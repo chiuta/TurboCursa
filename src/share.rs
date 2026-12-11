@@ -134,6 +134,86 @@ impl StageCode {
         Some(code.sanitized())
     }
 
+    /// The road of a text: any word, name or line of verse becomes a stage, and the link can be
+    /// read. The letters are cut into four quarters and each quarter picks its landscape (the
+    /// sum of its letters' alphabet positions); the share of vowels sets the hills (an open,
+    /// vowel-rich text rolls more); how often the text switches between vowels and consonants
+    /// sets the bends; the number of letters sets the length; the last letter sets the time of
+    /// day. Case, accents on a-z letters, spaces and punctuation do not matter. `None` when the
+    /// text has no letters.
+    pub fn from_text(text: &str) -> Option<StageCode> {
+        let letters: Vec<char> = text
+            .chars()
+            .flat_map(char::to_lowercase)
+            .map(|c| match c {
+                'ă' | 'â' | 'á' | 'à' | 'ä' | 'ã' => 'a',
+                'î' | 'í' | 'ï' | 'ì' => 'i',
+                'ș' | 'ş' | 'ß' => 's',
+                'ț' | 'ţ' => 't',
+                'é' | 'è' | 'ê' | 'ë' => 'e',
+                'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ő' => 'o',
+                'ú' | 'ù' | 'û' | 'ü' | 'ű' => 'u',
+                'ç' => 'c',
+                'ñ' => 'n',
+                c => c,
+            })
+            .filter(|c| c.is_alphabetic())
+            .take(400)
+            .collect();
+        if letters.is_empty() {
+            return None;
+        }
+        let pos = |c: char| -> u32 {
+            if c.is_ascii_lowercase() {
+                c as u32 - 'a' as u32 + 1
+            } else {
+                c as u32 % 26 + 1
+            }
+        };
+        let vowel = |c: char| "aeiouy".contains(c);
+        let n = letters.len();
+        let mut biomes = [0u8; 4];
+        for (q, b) in biomes.iter_mut().enumerate() {
+            // short texts wrap around, so even one letter fills four quarters
+            let (lo, hi) = (q * n / 4, ((q + 1) * n / 4).max(q * n / 4 + 1));
+            let sum: u32 = (lo..hi).map(|k| pos(letters[k % n])).sum();
+            *b = ((sum + q as u32 * 5) % crate::NB as u32) as u8;
+        }
+        let vowels = letters.iter().filter(|c| vowel(**c)).count();
+        let switches = letters
+            .windows(2)
+            .filter(|w| vowel(w[0]) != vowel(w[1]))
+            .count();
+        let hills = (vowels * 8 / n).min(3) as u8;
+        let twist = if n > 1 {
+            (switches * 4 / (n - 1)).min(3) as u8
+        } else {
+            1
+        };
+        let length = match n {
+            0..=6 => 0,
+            7..=18 => 1,
+            _ => 2,
+        };
+        let seed = letters
+            .iter()
+            .fold(0x7E47u64, |a, c| splitmix(a ^ (*c as u64 + 0x9E37))) as u32;
+        Some(
+            StageCode {
+                seed: seed.max(1),
+                time: (pos(letters[n - 1]) % 4 + 1) as u8,
+                layout: Layout {
+                    biomes,
+                    twist,
+                    hills,
+                    length,
+                },
+                ..StageCode::default()
+            }
+            .sanitized(),
+        )
+    }
+
     /// Builds the game this code describes (single player).
     pub fn game(&self) -> crate::game::Game {
         let c = self.sanitized();

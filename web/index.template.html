@@ -190,7 +190,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
   try{localStorage.setItem("turbocursa.res",String(i))}catch(x){}};
  setRes(ri);$("hq").addEventListener("click",()=>{setRes((ri+1)%RES.length);$("hq").blur()});
  (()=>{let idx=-1;if(carQ){for(let i=0;i<e.country_count();i++){const v=e.country_code(i);if(String.fromCharCode(v>>8,v&255)===carQ){idx=i;break}}}e.set_car(idx>=0?idx:0xFFFFFFFF)})();
- e.set_class(clQ);e.set_level(lvQ);e.set_weather(wxQ<0?255:wxQ);e.set_surface(sfQ<0?255:sfQ);try{e.set_demo(q.has("demo")?1:0)}catch(x){}
+ e.set_class(clQ);e.set_level(lvQ);e.set_weather(wxQ<0?255:wxQ);e.set_surface(sfQ<0?255:sfQ);try{e.set_demo(q.has("demo")?1:0)}catch(x){}try{e.set_echo(q.has("echo")?1:0)}catch(x){}
  e.set_pick(!q.has("demo")&&!q.has("daily")&&modeCode!==11&&!q.has("class")&&!q.has("level")&&!q.has("weather")&&!q.has("surface")&&!q.has("nopick")?1:0);
  try{e.set_best(bestVal())}catch(x){}
  try{e.set_calm(/[?&]calm\b/.test(location.search)||matchMedia("(prefers-reduced-motion: reduce)").matches?1:0)}catch(x){}
@@ -211,6 +211,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
   if(q.has("pack")){e.set_pack(qn("pack",12),q.has("inverted")?1:0);again=true}
   const secQ=(q.get("secret")||"").trim();
   if(secQ&&secQ.length<40&&e.secret_load(putText(secQ)))again=true;
+  try{const sc=localStorage.getItem("turbocursa.cities");if(sc&&sc.length<4200&&e.civic_load){e.civic_load(putText(sc));again=true}}catch(x){}
   try{const sg=localStorage.getItem("turbocursa.garage");if(sg&&sg.length<80&&!q.has("daily")&&!q.has("weekly")){e.garage_load(putText(sg));if(e.garage_info(1)+e.garage_info(2)+e.garage_info(3)+e.garage_info(4)>0)again=true}}catch(x){}
   if(again)e.init(startSeed,modeCode)}
  // two tabs of the page share the storage: take over what the other tab saves instead of overwriting it
@@ -220,8 +221,10 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  /* ?showcase=1..12: the curated stages (same codes as `turbo --showcase`; tests/showcase.rs keeps them in step) */
  const SHOW=["TCS1-00000-3E900-01011-20001-02031-11553","TCS1-00000-3EA00-02011-30405-06073-2114E","TCS1-00000-3EB00-02021-40809-0A0B2-31A50","TCS1-00000-3EC00-01011-10C0D-0E0F0-12103","TCS1-00000-3ED00-03052-20202-02021-112D3","TCS1-00000-3EE00-03075-20101-01011-22A4C","TCS1-00000-3EF00-03014-30303-03032-21D13","TCS1-00000-3F000-02041-41011-12003-10632","TCS1-00000-3F100-04031-40507-090B3-31B4F","TCS1-00000-3F200-02013-20404-04040-02ECE","TCS1-00000-3F300-03066-30D0E-0F102-21616","TCS1-00000-3F400-040A1-41112-00013-32901"];
  const scN=+(q.get("showcase")||0);
- const codeQ=((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
- if(codeQ&&codeQ.length<80){const b=new TextEncoder().encode(codeQ);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);
+ /* ?word=TEXT: the road of a text (StageCode::from_text) */
+ const wordQ=(q.get("word")||"").trim().slice(0,60);
+ const codeQ=wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
+ if(codeQ&&codeQ.length<300){const b=new TextEncoder().encode(codeQ);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);
   if(e.code_load(b.length)){e.set_pick(0);modeCode=e.code_mode();bestKey="turbocursa.best.code."+codeQ.slice(0,40);e.init(e.code_seed()>>>0,modeCode)}}
  try{const sv=localStorage.getItem("turbocursa.profile");if(sv&&sv.length<512){const b=new TextEncoder().encode(sv);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.profile_load(b.length)}}catch(x){}
  if(q.has("daily")||codeQ){const c=e.cfg_get;$("vh").value=c(0);$("lv").value=c(1);$("wx").value=c(2)-1;$("sf").value=c(3)-1;$("tm").value=c(4)}
@@ -350,6 +353,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
   {const n=e.daily_code();if(n){const p=e.buf_ptr(n);const m=$("msg");m.hidden=false;m.textContent=I18N[lang].daily_code+": "+new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n));setTimeout(()=>{m.hidden=true},12000)}}
   {const n=e.badges_new();if(n){const p=e.buf_ptr(n);const m=$("msg");m.hidden=false;m.textContent="★ "+new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n));setTimeout(()=>{m.hidden=true},6000)}}
   {const n=e.settings_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.settings",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))}catch(x){}}}
+  if(e.civic_save){const n=e.civic_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.cities",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))}catch(x){}}}
   {const n=e.garage_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.garage",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))}catch(x){}}}
   {const n=e.profile_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.profile",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)));applyLang()}catch(x){}}}
   if(career){const n=e.career_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.career",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))}catch(x){}}}

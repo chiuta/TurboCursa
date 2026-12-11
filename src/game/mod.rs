@@ -521,6 +521,16 @@ pub struct Game {
     pub ghost: Option<crate::ghost::Ghost>,
     ghost_rec: Vec<(f32, f32)>,
     ghost_acc: f32,
+    /// reputation of each city of this stage (see `civic`), and what happened in them this run
+    pub city_rep: Vec<i8>,
+    pub city_log: Vec<(usize, i8)>,
+    /// Echo (Endless): the cars you drove in your last laps come back as solid traffic
+    pub echo: bool,
+    echo_laps: Vec<Vec<(f32, f32)>>,
+    echo_rec: Vec<(f32, f32)>,
+    echo_t: f32,
+    echo_acc: f32,
+    echo_first: usize,
     /// condition of the body and of the engine, 1.0 = perfect; repaired at fuel stations
     pub body: f32,
     pub engine: f32,
@@ -1023,6 +1033,14 @@ impl Game {
             ghost: None,
             ghost_rec: Vec::new(),
             ghost_acc: 0.0,
+            city_rep: Vec::new(),
+            city_log: Vec::new(),
+            echo: false,
+            echo_laps: Vec::new(),
+            echo_rec: Vec::new(),
+            echo_t: 0.0,
+            echo_acc: 0.0,
+            echo_first: usize::MAX,
             body: 1.0,
             engine: 1.0,
             fuel_rule: true,
@@ -1109,12 +1127,89 @@ impl Game {
         g
     }
 
+    /// The reputation the cities of this stage hold of the driver (one value per city, in road
+    /// order): 2 or more switches that city's lights to a green wave.
+    pub fn set_city_rep(&mut self, rep: Vec<i8>) {
+        let n = self.track.segs.len().max(1);
+        for l in &mut self.city.lights {
+            let seg = (l.z / SEG_LEN) as usize % n;
+            let zone = self.city.zones.iter().position(|z| seg >= z.a && seg < z.b);
+            l.wave = zone.and_then(|z| rep.get(z)).is_some_and(|r| *r >= 2);
+        }
+        self.city_rep = rep;
+    }
+
+    /// Echo on or off (it only acts in Endless).
+    pub fn set_echo(&mut self, on: bool) {
+        self.echo = on;
+    }
+
+    /// How many of your past laps are on the road now.
+    pub fn echo_count(&self) -> usize {
+        if self.echo_first == usize::MAX {
+            0
+        } else {
+            self.cars.len().saturating_sub(self.echo_first)
+        }
+    }
+
+    /// Where echo `k` (0 = the last lap) is now: (distance, lateral, speed). Each echo runs
+    /// `ECHO_LEAD` seconds ahead of the one after it, so to beat a past lap you have to catch
+    /// that car and get around it.
+    fn echo_at(&self, k: usize) -> (f32, f32, f32) {
+        const ECHO_LEAD: f32 = 2.0;
+        let lap = &self.echo_laps[self.echo_laps.len() - 1 - k];
+        let f = (self.echo_t + ECHO_LEAD * (k + 1) as f32) / crate::ghost::STEP;
+        let i = (f as usize).min(lap.len().saturating_sub(1));
+        let j = (i + 1).min(lap.len() - 1);
+        let u = (f - i as f32).clamp(0.0, 1.0);
+        let (p0, x0) = lap[i];
+        let (p1, x1) = lap[j];
+        let z = (p0 + (p1 - p0) * u + PLAYER_Z).clamp(0.0, (self.track.length - 200.0).max(0.0));
+        // a lap that has ended pulls over onto the verge, out of everybody's way
+        let over = ((f - (lap.len() - 1) as f32) * crate::ghost::STEP).clamp(0.0, 1.0);
+        let x = x0 + (x1 - x0) * u;
+        (
+            z,
+            x + (2.6 - x) * over,
+            ((p1 - p0) / crate::ghost::STEP).max(0.0),
+        )
+    }
+
     /// Endless / Zen: a fresh generated stage starts when the finish line is crossed.
     fn next_lap(&mut self) {
         self.lap += 1;
         let s2 = self.seed ^ (self.lap as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
         self.track = track::with_layout(self.layout, || track::build(s2));
         self.cars = Self::make_cars(&self.track, s2, self.mode, self.level, self.rank);
+        // the cities of a new lap are new cities: nothing is known of them
+        self.city_rep.clear();
+        self.echo_first = usize::MAX;
+        if self.echo && self.mode == Mode::Endless {
+            let lap = std::mem::take(&mut self.echo_rec);
+            if lap.len() > 1 {
+                self.echo_laps.push(lap);
+                if self.echo_laps.len() > 3 {
+                    self.echo_laps.remove(0);
+                }
+            }
+            self.echo_t = 0.0;
+            self.echo_acc = 0.0;
+            self.echo_first = self.cars.len();
+            // a moment of grace: a lap that began from a standstill is slow off the line
+            self.invuln = self.invuln.max(2.5);
+            for k in 0..self.echo_laps.len() {
+                self.cars.push(Car {
+                    kind: K_CAR,
+                    z: 0.0,
+                    x: 0.0,
+                    speed: 0.0,
+                    base: 0.0,
+                    color: 3,
+                    prev_dz: 1.0 + k as f32,
+                });
+            }
+        }
         self.surface = self
             .forced_surface
             .unwrap_or_else(|| crate::env::auto_surface(s2));
@@ -1695,6 +1790,20 @@ impl Game {
         self.speed = self.speed.clamp(0.0, top);
 
         self.pos += self.speed * dt;
+        if self.echo && self.mode == Mode::Endless {
+            // this lap, kept for the laps to come
+            if self.echo_rec.is_empty() {
+                self.echo_rec.push((old_pos, self.x));
+            }
+            self.echo_t += dt;
+            self.echo_acc += dt;
+            while self.echo_acc >= crate::ghost::STEP {
+                self.echo_acc -= crate::ghost::STEP;
+                if self.echo_rec.len() < crate::ghost::MAX_SAMPLES {
+                    self.echo_rec.push((self.pos, self.x));
+                }
+            }
+        }
         // ghost recording: one sample every STEP seconds, the first one at the start
         if self.ghost_rec.is_empty() {
             self.ghost_rec.push((old_pos, self.x));
@@ -1880,6 +1989,8 @@ impl Game {
         let priv_ = self.privileged();
         let low = self.low();
         let px = self.x;
+        let echo_now: Vec<(f32, f32, f32)> =
+            (0..self.echo_count()).map(|k| self.echo_at(k)).collect();
         for i in 0..self.cars.len() {
             let mut spd = self.cars[i].base * if self.freeze_t > 0.0 { 0.25 } else { 1.0 };
             for (j, &(zj, xj, sj)) in snapshot.iter().enumerate() {
@@ -1894,8 +2005,16 @@ impl Game {
             let car = &mut self.cars[i];
             car.speed = spd;
             car.z = (car.z + spd * dt).rem_euclid(len);
+            // an echo goes exactly where you went: it yields to nobody and takes no detour
+            let echo = (i >= self.echo_first).then(|| echo_now[i - self.echo_first]);
+            if let Some((ez, ex, es)) = echo {
+                car.z = ez.rem_euclid(len);
+                car.x = ex;
+                car.speed = es;
+                car.base = es;
+            }
             // traffic gives way to emergency vehicles
-            if priv_ {
+            if priv_ && echo.is_none() {
                 let d = wrap(car.z - pz, len);
                 if d > 0.0 && d < 6000.0 && (car.x - px).abs() < 0.55 {
                     let dir = if car.x >= px { 1.0 } else { -1.0 };
@@ -1903,7 +2022,7 @@ impl Game {
                 }
             }
             // regular traffic takes other roads around a jam
-            if let Some(ji) = self.city.jam_at((car.z / SEG_LEN) as usize) {
+            if let (None, Some(ji)) = (echo, self.city.jam_at((car.z / SEG_LEN) as usize)) {
                 car.z = (self.city.jams[ji].b as f32 * SEG_LEN + 600.0).rem_euclid(len);
             }
 

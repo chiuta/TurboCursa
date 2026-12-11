@@ -443,8 +443,9 @@ pub(super) fn draw_player(fb: &mut [u32], g: &Game) {
     } else {
         0.0
     };
-    let cx = vw() as f32 / 2.0 + g.steer * 4.0 * vk() + shake;
-    let by0 = vh() as f32 - 10.0 * vk() - bounce;
+    // a moved camera (photo mode, film shots) sees the car where it really stands on the road
+    let cx = vw() as f32 / 2.0 + g.steer * 4.0 * vk() + shake - g.photo_dx * vw() as f32;
+    let by0 = vh() as f32 - 10.0 * vk() - bounce + g.photo_dy / CAM_H * vh() as f32 / 2.0;
     let lift = (g.air * 26.0 * vk()).min(vh() as f32 * 0.5);
     let by = by0 - lift;
     if lift > 0.5 {

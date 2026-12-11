@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.21.0
+
+### Added
+- **Recorded runs** (`src/run.rs`): `--record FILE` plays a coded stage at a fixed 1/60 s step and writes the buttons held (`TCR1;…`, run-length coded and checksummed); `--verify FILE` replays them headless and prints the real outcome. A test proves a replay reproduces the live run bit for bit, within one build.
+- **The Director**: `--film FILE --out DIR [--size WxH] [--fps N]` renders a recorded run natively at any size with five moving film cameras, as PNG frames. The player car now follows a moved camera (this also fixes photo mode, where the car stayed in the middle of the screen).
+- **The road of a text**: `--word TEXT` / `?word=TEXT` (`StageCode::from_text`).
+- **Echo**: `--echo` / `?echo` in Endless; your last three laps return as solid traffic.
+- **The city remembers you** (`src/civic.rs`): per-city reputation kept between runs (`~/.turbocursa_cities`, `localStorage`), green wave for trusted cities, stricter police for the others.
+
+### Not verified
+- Replays were compared only inside one native build. Native against WebAssembly, or one CPU against another, is not proven equal yet.
+- None of the four features was played by a person: the tests drive them with the built-in pilot.
+
 ## 1.20.0
 
 ### Fixed (adversarial audit)

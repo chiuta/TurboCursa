@@ -111,6 +111,50 @@ pub extern "C" fn set_calm(on: u32) {
     crate::access::set_calm(on != 0);
 }
 
+static ECHO: AtomicU32 = AtomicU32::new(0);
+/// What the cities remember of the driver: the page stores `civic_save` and returns it by `civic_load`.
+static CIVIC: Mutex<String> = Mutex::new(String::new());
+static CIVIC_DIRTY: AtomicU32 = AtomicU32::new(0);
+
+/// City reputations as text in the scratch buffer (`n` bytes).
+#[no_mangle]
+pub extern "C" fn civic_load(n: u32) {
+    let mut guard = APP
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let a = guard.as_mut().expect("init first");
+    let n = (n as usize).min(a.save_buf.len());
+    let txt = String::from_utf8_lossy(&a.save_buf[..n]).to_string();
+    *CIVIC
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) =
+        crate::civic::Reputation::decode(&txt).encode();
+}
+
+/// The city reputations as text (0 when nothing changed since the last call).
+#[no_mangle]
+pub extern "C" fn civic_save() -> u32 {
+    if CIVIC_DIRTY.swap(0, Ordering::Relaxed) == 0 {
+        return 0;
+    }
+    let txt = CIVIC
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    let mut guard = APP
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let a = guard.as_mut().expect("init first");
+    a.save_buf = txt.into_bytes();
+    a.save_buf.len() as u32
+}
+
+/// Echo for the next `init`: in Endless your past laps come back as traffic (`?echo`).
+#[no_mangle]
+pub extern "C" fn set_echo(on: u32) {
+    ECHO.store(on.min(1), Ordering::Relaxed);
+}
+
 /// Driving assist 0..=3 for the next `init`.
 #[no_mangle]
 pub extern "C" fn set_assist(i: u32) {
@@ -347,7 +391,12 @@ pub extern "C" fn code_load(n: u32) -> u32 {
         STAGE_NEXT.store(1, Ordering::Relaxed);
         return 1;
     }
-    let Some(c) = crate::share::StageCode::decode(&txt) else {
+    // `word:TEXT` = the road of a text (`?word=TEXT`)
+    let parsed = match txt.strip_prefix("word:") {
+        Some(w) => crate::share::StageCode::from_text(w),
+        None => crate::share::StageCode::decode(&txt),
+    };
+    let Some(c) = parsed else {
         return 0;
     };
     *CHAMP
@@ -659,6 +708,13 @@ fn new_game(seed: u64, mode: crate::game::Mode) -> Box<Game> {
     let (wx, sf) = env_sel();
     g.set_env(wx, sf);
     apply_equipment(&mut g);
+    g.set_echo(ECHO.load(Ordering::Relaxed) != 0);
+    crate::civic::Reputation::decode(
+        &CIVIC
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
+    .apply(&mut g);
     // a visible pack of rivals (not for the daily, the weekly or shared stage codes)
     let n = PACK_N.load(Ordering::Relaxed) as usize;
     if n > 0
@@ -1101,6 +1157,16 @@ pub extern "C" fn frame(dt: f32) -> *const u8 {
             } else if !a.counted {
                 a.counted = true;
                 let r = GameResult::from_game(g);
+                {
+                    let mut c = CIVIC
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    let mut rep = crate::civic::Reputation::decode(&c);
+                    if rep.absorb(g) {
+                        *c = rep.encode();
+                        CIVIC_DIRTY.store(1, Ordering::Relaxed);
+                    }
+                }
                 if let Some(ng) = g.make_ghost() {
                     let better = GHOST
                         .lock()

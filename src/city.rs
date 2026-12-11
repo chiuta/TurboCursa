@@ -37,6 +37,8 @@ pub struct Light {
     pub lit: bool,
     pub dir: f32,
     pub period: f32,
+    /// green wave: this light stays green (a city that trusts the driver)
+    pub wave: bool,
 }
 
 impl Light {
@@ -45,7 +47,7 @@ impl Light {
     }
     /// 0 green, 1 yellow, 2 red (zebra crossings are always 0).
     pub fn state(&self, elapsed: f32) -> u8 {
-        if !self.lit {
+        if !self.lit || self.wave {
             return 0;
         }
         let t = self.t(elapsed);
@@ -240,6 +242,7 @@ pub fn plan(track: &Track, seed: u64, stations: &[(f32, f32)], crossings: &[f32]
                 lit: i % 3 != 2,
                 dir: if rng.f() < 0.5 { -1.0 } else { 1.0 },
                 period: rng.range(8.0, 11.0),
+                wave: false,
             });
             s += 52;
             i += 1;

@@ -348,7 +348,7 @@ pub fn item_banner_in(l: Lang, key: &str) -> Option<&'static str> {
 }
 
 /// Banners for obstacles and bonuses: en, ro, fr, it, es, pt, de, hu.
-const ITEM_BANNERS: [(&str, [&str; 8]); 101] = [
+const ITEM_BANNERS: [(&str, [&str; 8]); 103] = [
     (
         "ENTER CODE",
         [
@@ -1134,6 +1134,32 @@ const ITEM_BANNERS: [(&str, [&str; 8]); 101] = [
             "BOM MOTORISTA",
             "GUT GEFAHREN",
             "JÓ SOFŐR",
+        ],
+    ),
+    (
+        "GREEN WAVE",
+        [
+            "GREEN WAVE",
+            "UNDĂ VERDE",
+            "ONDE VERTE",
+            "ONDA VERDE",
+            "OLA VERDE",
+            "ONDA VERDE",
+            "GRÜNE WELLE",
+            "ZÖLDHULLÁM",
+        ],
+    ),
+    (
+        "POLICE WATCHING",
+        [
+            "POLICE WATCHING",
+            "POLIȚIA TE URMĂREȘTE",
+            "LA POLICE VEILLE",
+            "POLIZIA IN ALLERTA",
+            "POLICÍA ATENTA",
+            "POLÍCIA ATENTA",
+            "POLIZEI WACHT",
+            "A RENDŐRSÉG FIGYEL",
         ],
     ),
     (

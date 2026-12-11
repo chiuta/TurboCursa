@@ -180,6 +180,14 @@ const KNOWN_FLAGS: &[&str] = &[
     "--class",
     "--code",
     "--showcase",
+    "--record",
+    "--echo",
+    "--verify",
+    "--film",
+    "--out",
+    "--size",
+    "--fps",
+    "--word",
     "--colorblind",
     "--cpu",
     "--daily",
@@ -231,6 +239,8 @@ Car:     --car RO  --class sports|sedan|city|truck|...  --level easy|normal|hard
 World:   --weather clear|rain|storm|fog|snow|...|auto  --surface asphalt|icelake|...|auto  --time auto|dawn|day|dusk|night
 Access:  --colorblind protan|deutan|tritan|contrast  --assist 0-3  --slow 40-100  --calm (reduced motion)  --hd or --res hd|2k|3k|4k|8k (sharp upscale, borderless)  --large  --lang en|ro|fr|it|es|pt|de|hu
 Extras:  --demo (the pilot drives every level)  --garage  --music 0-3  --mph  --keys 0-3  --seed N  --nopick
+Stages:  --showcase [1-12]  --word TEXT (the road of a text)  --echo (Endless: your past laps return as traffic)
+Runs:    --record FILE (with a coded stage)  --verify FILE  --film FILE --out DIR [--size WxH] [--fps 10|12|15|20|30|60]
 Other:   -h, --help  -V, --version
 
 In a race: arrows steer, Space turbo, Esc pause (Enter restarts, Esc resumes), P photo mode.
@@ -277,6 +287,81 @@ fn main() {
             .and_then(|i| args.get(i + 1))
             .cloned()
     };
+    // --verify FILE|CODE: replay a recorded run without a window and print what it really scored
+    if let Some(src) = arg("--verify") {
+        let txt = read_small(&src).unwrap_or(src);
+        match turbocursa::run::Run::decode(&txt) {
+            Some(run) => {
+                let o = run.replay();
+                println!(
+                    "stage {}\nfinished {}\nseconds {:.3}\nscore {}\ndistance {:.0}\nsteps {}",
+                    run.stage.encode(),
+                    o.finished,
+                    o.secs,
+                    o.score,
+                    o.dist,
+                    o.steps
+                );
+            }
+            None => {
+                eprintln!("invalid run code");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    // --film FILE|CODE --out DIR [--size WxH] [--fps N]: render a recorded run natively at any
+    // size with moving film cameras, as numbered PNG frames
+    if let Some(src) = arg("--film") {
+        let txt = read_small(&src).unwrap_or(src);
+        let Some(run) = turbocursa::run::Run::decode(&txt) else {
+            eprintln!("invalid run code");
+            std::process::exit(1);
+        };
+        let (fw, fh) = arg("--size")
+            .and_then(|v| {
+                let (a, b) = v.split_once(['x', 'X'])?;
+                Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?))
+            })
+            .filter(|(a, b)| (64..=7680).contains(a) && (40..=4320).contains(b))
+            .unwrap_or((1280, 720));
+        let fps = arg("--fps")
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|f| [10, 12, 15, 20, 30, 60].contains(f))
+            .unwrap_or(30);
+        let dir =
+            std::path::PathBuf::from(arg("--out").unwrap_or_else(|| "turbocursa_film".into()));
+        if let Err(e) = std::fs::create_dir_all(&dir) {
+            eprintln!("cannot create {}: {e}", dir.display());
+            std::process::exit(1);
+        }
+        let every = 60 / fps;
+        let mut fb = vec![0u32; fw * fh];
+        let mut n = 0usize;
+        let mut failed = false;
+        let o = run.replay_with(|g, step| {
+            if step % every == 0 && !failed {
+                turbocursa::run::film_frame(g, step as f32 * turbocursa::run::DT, &mut fb, fw, fh);
+                n += 1;
+                let f = dir.join(format!("frame_{n:06}.png"));
+                failed = std::fs::write(&f, turbocursa::png::encode(&fb, fw, fh)).is_err();
+            }
+        });
+        if failed {
+            eprintln!("could not write frames to {}", dir.display());
+            std::process::exit(1);
+        }
+        println!(
+            "{n} frames of {fw}x{fh} at {fps} fps in {} ({:.1} s of driving)",
+            dir.display(),
+            o.secs
+        );
+        println!(
+            "to make a video: ffmpeg -framerate {fps} -i {}/frame_%06d.png -pix_fmt yuv420p film.mp4",
+            dir.display()
+        );
+        return;
+    }
     if args.iter().any(|a| a == "--showcase") && arg("--showcase").is_none() {
         for (i, c) in turbocursa::showcase::codes().iter().enumerate() {
             println!("{:2}  {}", i + 1, c);
@@ -346,9 +431,9 @@ fn main() {
         return;
     }
     garage.apply();
-    let stock = args
-        .iter()
-        .any(|a| a == "--daily" || a == "--weekly" || a == "--code" || a == "--showcase");
+    let stock = args.iter().any(|a| {
+        a == "--daily" || a == "--weekly" || a == "--code" || a == "--showcase" || a == "--word"
+    });
     turbocursa::garage::set_stock(stock);
     let weekly_on = args.iter().any(|a| a == "--weekly");
     let daily_cfg = if args.iter().any(|a| a == "--daily") {
@@ -624,6 +709,16 @@ fn main() {
     // --pack N [--inverted] [--qualify]: a visible pack of N cars (8-16) on the grid; --qualify
     // first drives a timed lap whose time decides the starting slot
     let pack_n = std::cell::Cell::new(arg("--pack").and_then(|s| s.parse::<usize>().ok()));
+    // the reputation each city holds of this driver, kept between runs
+    let civic_path = std::env::var_os("HOME")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_default()
+        .join(".turbocursa_cities");
+    let civic = std::cell::RefCell::new(turbocursa::civic::Reputation::decode(
+        &read_small(&civic_path).unwrap_or_default(),
+    ));
+    // --echo: in Endless, the cars you drove in your last three laps come back as traffic
+    let echo_on = args.iter().any(|a| a == "--echo");
     let pack_inv = std::cell::Cell::new(args.iter().any(|a| a == "--inverted"));
     let qualify = pack_n.get().is_some() && args.iter().any(|a| a == "--qualify");
     let qual_slot = std::cell::Cell::new(None::<usize>);
@@ -700,6 +795,8 @@ fn main() {
             );
             g.set_rank(rank);
             g.set_access(assist, speed_cap);
+            g.set_echo(echo_on);
+            civic.borrow().apply(&mut g);
             load_ghost(&mut g);
             if !qualifying {
                 g.set_pack(pack_cfg());
@@ -740,8 +837,16 @@ fn main() {
     if arg("--showcase").is_some() && showcase.is_none() {
         eprintln!("--showcase takes 1..={}", turbocursa::showcase::COUNT);
     }
-    let mut stage_code: Option<turbocursa::share::StageCode> =
-        showcase.or_else(|| arg("--code").and_then(|c| turbocursa::share::StageCode::decode(&c)));
+    // --word TEXT: the road of a text (a word, a name, a line of verse)
+    let word = arg("--word").and_then(|w| turbocursa::share::StageCode::from_text(&w));
+    if let Some(c) = &word {
+        println!("the road of that text: {}", c.encode());
+    } else if arg("--word").is_some() {
+        eprintln!("--word needs a text with at least one letter");
+    }
+    let mut stage_code: Option<turbocursa::share::StageCode> = word
+        .or(showcase)
+        .or_else(|| arg("--code").and_then(|c| turbocursa::share::StageCode::decode(&c)));
     if arg("--code").is_some() && stage_code.is_none() {
         eprintln!("invalid stage code");
     }
@@ -749,6 +854,16 @@ fn main() {
         .iter()
         .any(|a| a == "--demo")
         .then(turbocursa::ace::Demo::new);
+    // --record FILE (with --code or --showcase): the stage runs at a fixed 1/60 s step exactly as
+    // its code describes (no rank scaling, assists, manual gears or photo mode) and the buttons
+    // are written to FILE when it ends; `--verify FILE` and `--film FILE` replay them
+    let record: Option<std::path::PathBuf> = arg("--record").map(Into::into);
+    if record.is_some() && stage_code.is_none() {
+        eprintln!("--record needs a stage: add --code CODE, --showcase N or --word TEXT");
+        std::process::exit(2);
+    }
+    let mut rec_run = stage_code.map(turbocursa::run::Run::new);
+    let mut rec_acc = 0.0f32;
     let mut mode = if let Some(d) = &demo {
         println!("demo: {} stages", d.total());
         Mode::Single(Box::new(d.current()))
@@ -756,8 +871,11 @@ fn main() {
         Mode::Design(Box::new(turbocursa::design::DesignApp::new(stage_code)))
     } else if let Some(c) = stage_code {
         let mut g = c.game();
-        g.set_rank(rank_now(&profile));
-        g.set_access(assist, speed_cap);
+        if record.is_none() {
+            g.set_rank(rank_now(&profile));
+            g.set_access(assist, speed_cap);
+            civic.borrow().apply(&mut g);
+        }
         Mode::Single(Box::new(g))
     } else if pick_on {
         new_pick(seed, &profile, session, extras_now(&settings, &garage))
@@ -954,8 +1072,13 @@ fn main() {
                 {
                     // a shared stage is retried as it is
                     **g = c.game();
-                    g.set_rank(rank_now(&profile));
-                    g.set_access(assist, speed_cap);
+                    if record.is_none() {
+                        g.set_rank(rank_now(&profile));
+                        g.set_access(assist, speed_cap);
+                        civic.borrow().apply(g);
+                    }
+                    rec_run = Some(turbocursa::run::Run::new(c));
+                    rec_acc = 0.0;
                     counted = false;
                 } else if enter && (g.state != State::Playing || g.paused) {
                     let was_qualifying = qualify && qual_slot.get().is_none();
@@ -990,23 +1113,28 @@ fn main() {
                     );
                     g.set_rank(rank_now(&profile));
                     g.set_access(assist, speed_cap);
+                    g.set_echo(echo_on);
+                    civic.borrow().apply(g);
                     load_ghost(g);
                     g.set_pack(pack_cfg());
                     counted = false;
                 }
-                if win.is_key_pressed(Key::P, KeyRepeat::No) {
+                let recording = record.is_some();
+                if !recording && win.is_key_pressed(Key::P, KeyRepeat::No) {
                     g.photo_toggle();
                 }
                 if win.is_key_pressed(Key::H, KeyRepeat::No) {
                     g.photo_hud_toggle();
                 }
-                if win.is_key_pressed(Key::E, KeyRepeat::No) || ps.gear_up {
+                if recording {
+                    // gears stay automatic so the buttons alone describe the run
+                } else if win.is_key_pressed(Key::E, KeyRepeat::No) || ps.gear_up {
                     g.shift_up();
                 }
-                if win.is_key_pressed(Key::Q, KeyRepeat::No) || ps.gear_down {
+                if !recording && (win.is_key_pressed(Key::Q, KeyRepeat::No) || ps.gear_down) {
                     g.shift_down();
                 }
-                if win.is_key_pressed(Key::T, KeyRepeat::No) || ps.manual {
+                if !recording && (win.is_key_pressed(Key::T, KeyRepeat::No) || ps.manual) {
                     g.toggle_manual();
                 }
                 let p1 = if let Some(d) = demo.as_mut() {
@@ -1019,7 +1147,18 @@ fn main() {
                 } else {
                     p1
                 };
-                g.update(dt, &p1);
+                if let (true, Some(run)) = (recording, rec_run.as_mut()) {
+                    if !g.paused {
+                        rec_acc += dt.min(0.1);
+                    }
+                    while rec_acc >= turbocursa::run::DT && g.state == State::Playing && !g.paused {
+                        rec_acc -= turbocursa::run::DT;
+                        g.update(turbocursa::run::DT, &p1);
+                        run.push(&p1);
+                    }
+                } else {
+                    g.update(dt, &p1);
+                }
                 let bi = g.mode.index() as usize % 16;
                 if g.state == State::Playing {
                     run_prev = best[bi];
@@ -1035,6 +1174,18 @@ fn main() {
                     finished_game = Some(GameResult::from_game(g));
                     last_score = Some((g.score, g.elapsed));
                     save_ghost(g);
+                    // the cities remember this run (never a recorded one: those start from nothing)
+                    if record.is_none() && civic.borrow_mut().absorb(g) {
+                        let _ = write_atomic(&civic_path, civic.borrow().encode());
+                    }
+                    if let (Some(f), Some(run)) = (&record, &rec_run) {
+                        match write_atomic(f, run.encode()) {
+                            Ok(()) => {
+                                println!("run recorded: {} (check it with --verify)", f.display())
+                            }
+                            Err(e) => eprintln!("could not write {}: {e}", f.display()),
+                        }
+                    }
                 }
                 turbocursa::access::set_prev_best(if demo.is_some() { 0 } else { run_prev });
                 render::render(g, &mut fb);

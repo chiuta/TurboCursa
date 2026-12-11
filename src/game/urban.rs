@@ -277,6 +277,11 @@ impl Game {
         // entering a city: the limit applies
         let zi = self.city.zone_at(seg);
         if zi != self.prev_zone {
+            if let (Some(pz), false, 0) = (self.prev_zone, zen || self.privileged(), self.lap - 1) {
+                // the city remembers how it was crossed
+                self.city_log
+                    .push((pz, if self.zone_clean { 1 } else { -1 }));
+            }
             if self.prev_zone.is_some() && self.zone_clean && !zen {
                 // emergency vehicles break no rules by privilege: a clean city proves nothing
                 if !self.privileged() {
@@ -285,23 +290,36 @@ impl Game {
                 self.civic += 2;
                 self.good_act(1000, 4.0, "CLEAN CITY");
             }
-            if zi.is_some() {
+            if let Some(z) = zi {
                 self.zone_clean = true;
-                if self.banner_t < 0.3 {
+                let rep = self.city_rep.get(z).copied().unwrap_or(0);
+                if rep >= 2 || rep <= -2 {
+                    self.banner = if rep >= 2 {
+                        "GREEN WAVE"
+                    } else {
+                        "POLICE WATCHING"
+                    };
+                    self.banner_t = 2.0;
+                } else if self.banner_t < 0.3 {
                     self.banner = "CITY";
                     self.banner_t = 1.6;
                 }
             }
             self.prev_zone = zi;
         }
+        // a city that has had enough of this driver tolerates far less
+        let watched = zi
+            .and_then(|z| self.city_rep.get(z))
+            .is_some_and(|r| *r <= -2);
+        let (tol, patience) = if watched { (1.04, 1.0) } else { (1.12, 1.8) };
         if zi.is_some() && !zen && self.low() {
-            if self.speed > MAX_SPEED * city::LIMIT * 1.12 {
+            if self.speed > MAX_SPEED * city::LIMIT * tol {
                 self.speeding_t += dt;
                 if self.speeding_t > 0.4 && self.banner_t < 0.2 {
                     self.banner = "SPEEDING!";
                     self.banner_t = 0.5;
                 }
-                if self.speeding_t > 1.8 {
+                if self.speeding_t > patience {
                     self.speeding_t = 0.0;
                     self.violation("SPEEDING!");
                 }

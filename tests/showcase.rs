@@ -41,3 +41,52 @@ fn the_web_page_lists_the_same_twelve_codes() {
         );
     }
 }
+
+#[test]
+fn the_road_of_a_text_is_stable_readable_and_ignores_case_and_accents() {
+    use turbocursa::share::StageCode;
+    let a = StageCode::from_text("Ecoul Stringurilor").unwrap();
+    assert_eq!(Some(a), StageCode::from_text("  ecoul—STRINGURILOR!! "));
+    assert_eq!(StageCode::from_text("Țară"), StageCode::from_text("tara"));
+    assert_eq!(StageCode::decode(&a.encode()), Some(a));
+    assert!(StageCode::from_text("123 ?!").is_none() && StageCode::from_text("").is_none());
+    // vowel-rich text rolls more than a consonant cluster; long text gives a long road
+    let open = StageCode::from_text("aeiou oaie").unwrap();
+    let closed = StageCode::from_text("strnd").unwrap();
+    assert!(open.layout.hills > closed.layout.hills);
+    assert_eq!(closed.layout.length, 0);
+    assert_eq!(
+        StageCode::from_text(&"drum lung ".repeat(5))
+            .unwrap()
+            .layout
+            .length,
+        2
+    );
+    // different texts, different roads; every one builds and runs
+    let mut seen = std::collections::HashSet::new();
+    for t in [
+        "a",
+        "Ana",
+        "București",
+        "Zöldség",
+        "São Paulo",
+        "x",
+        "Ω",
+        "日本",
+        &"z".repeat(500),
+    ] {
+        let c = StageCode::from_text(t).unwrap();
+        seen.insert(c.encode());
+        let mut g = c.game();
+        for _ in 0..30 {
+            g.update(
+                1.0 / 30.0,
+                &turbocursa::game::Input {
+                    accel: true,
+                    ..Default::default()
+                },
+            );
+        }
+    }
+    assert!(seen.len() >= 8);
+}
