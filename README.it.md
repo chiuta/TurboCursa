@@ -89,6 +89,14 @@ Ogni paese ha la sua auto da corsa: una livrea dipinta con i colori nazionali (a
 - **La strada di un testo** — `--word "TESTO"` / `?word=TESTO`: una parola, un nome o un verso diventa una tappa. Ogni quarto delle lettere sceglie un paesaggio, la quota di vocali regola le colline, le alternanze vocale–consonante regolano le curve, il numero di lettere regola la lunghezza.
 - **L'Eco** — `--echo` / `?echo` in Endless: le auto che hai guidato negli ultimi tre giri tornano come traffico solido, a due secondi l'una dall'altra; per battere un giro passato devi raggiungerlo e superarlo.
 - **La città si ricorda di te** — ogni città di una tappa conserva una reputazione tra una corsa e l'altra (da -3 a 3). Attraversala senza infrazioni e sale; da 2 i semafori passano all'onda verde. Commetti infrazioni e scende; da -2 la polizia tollera molta meno velocità.
+- **Classifica verificata** — aggiungi un file di corsa in `leaderboard/runs` con una pull request; la CI riesegue ogni corsa con il gioco stesso (`turbo --board DIR`) e pubblica `LEADERBOARD.md`. Compaiono solo i tempi rigiocati e una corsa che non arriva al traguardo è respinta.
+- **Staffetta per lettera** — `turbo --letter run.tcr --name TU` trasforma una corsa in una sfida di testo; un amico la apre con `--letter FILE`, guida la stessa tappa e risponde con `--answer CORSA`, e il gioco dice chi ha vinto e di quanto.
+- **Copilota vocale** — `?voice`: note da rally (« destra 3 lungo, si stringe ») pronunciate dal browser nella lingua dell'interfaccia, una volta per curva, circa due secondi e mezzo prima.
+- **Corsa a orecchio** — `?ear`: lo schermo si spegne; un suono stereo sta dal lato in cui si trova il centro della strada, sale con la velocità e vibra vicino al bordo, mentre il copilota annuncia le curve.
+- **Scuola guida** — `--school` elenca quattro lezioni (restare sulla strada, mani gentili, guida pulita, tempo di scorta); `--school N CORSA` valuta una corsa registrata da come hai guidato, non solo dall'arrivo.
+- **La Discesa** — `--descent [SEME]` / `?descent=SEME`: una strada in cui ogni pezzo è una copia più piccola del precedente con una curva più stretta, come uno zoom in una spirale. Ha un normale codice di tappa, quindi si può condividere, registrare e verificare.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…`: una melodia scritta con i nomi delle note diventa una tappa (salite e discese disegnano la strada, l'estensione le colline); `--midi FILE` fa il contrario e scrive la strada di qualsiasi tappa come melodia MIDI.
+- **Atlante vivo** — `--atlas X,Y` / `?atlas=X,Y`: un mondo senza fine in cui le due coordinate sono tutto l'indirizzo. Ogni giocatore vede la stessa terra senza server, le tessere vicine condividono il paesaggio e intorno alla tessera viene stampata una piccola mappa.
 
 ## Come si colloca, con onestà
 

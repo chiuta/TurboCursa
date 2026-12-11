@@ -4,6 +4,7 @@
 #![allow(clippy::too_many_arguments, clippy::needless_range_loop)]
 pub mod access;
 pub mod ace;
+pub mod atlas;
 pub mod audio;
 pub mod badges;
 pub mod board;
@@ -34,6 +35,7 @@ pub mod launch;
 pub mod mission;
 pub mod multi;
 pub mod pack;
+pub mod partitura;
 pub mod pick;
 pub mod png;
 pub mod profile;

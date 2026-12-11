@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.22.0
+
+### Added
+- **Verified leaderboard** (`src/board.rs`, `leaderboard/`, `.github/workflows/leaderboard.yml`): `turbo --board DIR` replays every `*.tcr` run file, rejects the ones that do not finish or fail their checksum, and ranks the rest by *replayed* time per stage. CI runs it on every pull request that touches `leaderboard/runs` and commits `LEADERBOARD.md` on main. Three AI-pilot runs are committed as seeds and as golden values (`tests/board.rs`), so a change of physics, compiler or OS shows up as a test failure.
+- **Relay by letter**: `turbo --letter RUN --name YOU` writes a `TCL1;…` challenge; `--letter LETTER --answer RUN` says who won and by how much (wrong-stage or unfinished answers are refused).
+- **Voice co-driver** (`src/codriver.rs`): `?voice` speaks rally pace notes in the interface language through the browser's speech synthesis, once per bend. Native builds do not speak.
+- **Race by ear** (`src/ear.rs`): `?ear` hides the picture; a stereo tone points to the road centre, rises with speed and buzzes near the edge.
+- **Driving school** (`src/school.rs`): `--school` lists four lessons; `--school N RUN` grades a recorded run on the lesson's showcase stage by how it was driven.
+- **The Descent**: `--descent [SEED]` / `?descent=SEED`; a self-similar road that tightens piece by piece. It is stage-code length 3, so it round-trips through codes, runs and the leaderboard.
+- **Partitura** (`src/partitura.rs`): `--melody "C4 E4 G4"` / `?melody=…` turns a tune into a stage; `--midi FILE` writes the road of any stage as a MIDI melody.
+- **Living Atlas** (`src/atlas.rs`): `--atlas X,Y` / `?atlas=X,Y`, a deterministic shared world with no server (tests keep neighbouring tiles continuous).
+
+### Not verified
+- Speech and the ear tone were checked only for calls made and no page errors in headless Chrome; nobody has listened to them, and no screen reader or blind player has tried them.
+- Lesson thresholds (3 %, 45 reversals a minute, 3 impacts, 10 s) were set from the built-in pilot's runs, not from human play; the pilot passes three of the four.
+- Replays still were not compared between native and WebAssembly; the leaderboard workflow is the first cross-machine check (GitHub's runner against this one).
+- The Descent has been driven only by the pilot.
+- Partitura and the Atlas were never judged by a person for musical or visual quality; the MIDI file was checked for structure only, and nobody has played it.
+
 ## 1.21.0
 
 ### Added

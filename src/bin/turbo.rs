@@ -83,6 +83,12 @@ mod native_audio {
 }
 
 /// Reads a small text file (saves, ghosts, settings); anything over 2 MB is refused instead of loaded.
+/// `--atlas X,Y` -> the tile of the Living Atlas (no coordinates: the origin).
+fn atlas_arg(v: &str) -> (i32, i32) {
+    let mut it = v.split(',').map(|n| n.trim().parse::<i32>().unwrap_or(0));
+    (it.next().unwrap_or(0), it.next().unwrap_or(0))
+}
+
 fn read_small<P: AsRef<std::path::Path>>(path: P) -> std::io::Result<String> {
     use std::io::Read;
     let mut s = String::new();
@@ -189,6 +195,9 @@ const KNOWN_FLAGS: &[&str] = &[
     "--name",
     "--school",
     "--descent",
+    "--melody",
+    "--atlas",
+    "--midi",
     "--film",
     "--out",
     "--size",
@@ -245,7 +254,7 @@ Car:     --car RO  --class sports|sedan|city|truck|...  --level easy|normal|hard
 World:   --weather clear|rain|storm|fog|snow|...|auto  --surface asphalt|icelake|...|auto  --time auto|dawn|day|dusk|night
 Access:  --colorblind protan|deutan|tritan|contrast  --assist 0-3  --slow 40-100  --calm (reduced motion)  --hd or --res hd|2k|3k|4k|8k (sharp upscale, borderless)  --large  --lang en|ro|fr|it|es|pt|de|hu
 Extras:  --demo (the pilot drives every level)  --garage  --music 0-3  --mph  --keys 0-3  --seed N  --nopick
-Stages:  --descent [SEED]  --showcase [1-12]  --word TEXT (the road of a text)  --echo (Endless: your past laps return as traffic)
+Stages:  --melody NOTES  --atlas X,Y  --midi FILE (the road as a melody)  --descent [SEED]  --showcase [1-12]  --word TEXT (the road of a text)  --echo (Endless: your past laps return as traffic)
 Runs:    --board DIR  --letter RUN|LETTER [--name N] [--answer RUN]  --school [N RUN]  --record FILE (with a coded stage)  --verify FILE  --film FILE --out DIR [--size WxH] [--fps 10|12|15|20|30|60]
 Other:   -h, --help  -V, --version
 
@@ -435,6 +444,35 @@ fn main() {
             }
         }
     }
+    // --midi FILE (with --code, --showcase, --melody or --atlas): the road as a melody
+    if let Some(out) = arg("--midi") {
+        let c = arg("--code")
+            .and_then(|c| turbocursa::share::StageCode::decode(&c))
+            .or_else(|| {
+                arg("--showcase")
+                    .and_then(|n| n.parse().ok())
+                    .and_then(turbocursa::showcase::stage)
+            })
+            .or_else(|| arg("--melody").and_then(|m| turbocursa::partitura::stage_from_melody(&m)))
+            .or_else(|| {
+                arg("--atlas").map(|v| {
+                    let (x, y) = atlas_arg(&v);
+                    turbocursa::atlas::tile(x, y)
+                })
+            });
+        let Some(c) = c else {
+            eprintln!("--midi needs a stage: --code CODE, --showcase N, --melody \"C4 E4 G4\" or --atlas X,Y");
+            std::process::exit(2);
+        };
+        let notes = turbocursa::partitura::road_notes(&c.game().track, 64);
+        std::fs::write(&out, turbocursa::partitura::midi(&notes)).expect("write midi");
+        println!(
+            "{} notes written to {out} for stage {}",
+            notes.len(),
+            c.encode()
+        );
+        return;
+    }
     // --film FILE|CODE --out DIR [--size WxH] [--fps N]: render a recorded run natively at any
     // size with moving film cameras, as numbered PNG frames
     if let Some(src) = arg("--film") {
@@ -563,6 +601,8 @@ fn main() {
             || a == "--showcase"
             || a == "--word"
             || a == "--descent"
+            || a == "--melody"
+            || a == "--atlas"
     });
     turbocursa::garage::set_stock(stock);
     let weekly_on = args.iter().any(|a| a == "--weekly");
@@ -983,7 +1023,26 @@ fn main() {
         println!("the Descent: {}", c.encode());
         c
     });
+    // --melody "C4 E4 G4 ...": the road of a tune; --atlas X,Y: a tile of the shared world
+    let melody = arg("--melody").and_then(|m| {
+        let c = turbocursa::partitura::stage_from_melody(&m);
+        match &c {
+            Some(c) => println!("the road of that tune: {}", c.encode()),
+            None => eprintln!("--melody needs at least two notes such as \"C4 E4 G4\""),
+        }
+        c
+    });
+    let atlas = args.iter().any(|a| a == "--atlas").then(|| {
+        let (x, y) = atlas_arg(&arg("--atlas").unwrap_or_default());
+        println!(
+            "Living Atlas, tile {x},{y}:\n{}",
+            turbocursa::atlas::map(x, y, 3)
+        );
+        turbocursa::atlas::tile(x, y)
+    });
     let mut stage_code: Option<turbocursa::share::StageCode> = word
+        .or(melody)
+        .or(atlas)
         .or(descent)
         .or(showcase)
         .or_else(|| arg("--code").and_then(|c| turbocursa::share::StageCode::decode(&c)));

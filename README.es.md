@@ -89,6 +89,14 @@ Cada país tiene su propio coche de carreras: una librea pintada con los colores
 - **El camino de un texto** — `--word "TEXTO"` / `?word=TEXTO`: una palabra, un nombre o un verso se convierte en etapa. Cada cuarto de las letras elige un paisaje, la proporción de vocales fija las colinas, las alternancias vocal–consonante fijan las curvas, el número de letras fija la longitud.
 - **El Eco** — `--echo` / `?echo` en Endless: los coches que condujiste en tus tres últimas vueltas vuelven como tráfico sólido, separados por dos segundos; para batir una vuelta pasada tienes que alcanzarla y rodearla.
 - **La ciudad te recuerda** — cada ciudad de una etapa guarda una reputación entre carreras (de -3 a 3). Crúzala sin infracciones y sube; desde 2 sus semáforos pasan a ola verde. Comete infracciones y baja; desde -2 la policía tolera mucha menos velocidad.
+- **Clasificación verificada** — añade un archivo de carrera en `leaderboard/runs` mediante pull request; la CI repite cada carrera con el propio juego (`turbo --board DIR`) y publica `LEADERBOARD.md`. Solo se muestran los tiempos repetidos y una carrera que no llega a meta se rechaza.
+- **Relevo por carta** — `turbo --letter run.tcr --name TÚ` convierte una carrera en un desafío de texto; un amigo lo abre con `--letter ARCHIVO`, conduce la misma etapa y responde con `--answer CARRERA`, y el juego dice quién ganó y por cuánto.
+- **Copiloto de voz** — `?voice`: notas de rally (« derecha 3 largo, se cierra ») dichas por el navegador en el idioma de la interfaz, una vez por curva, unos dos segundos y medio antes.
+- **Carrera de oído** — `?ear`: la pantalla se apaga; un tono estéreo se sitúa del lado donde está el centro de la carretera, sube con la velocidad y zumba cerca del borde, mientras el copiloto canta las curvas.
+- **Autoescuela** — `--school` enumera cuatro lecciones (seguir en la carretera, manos suaves, conducción limpia, tiempo de sobra); `--school N CARRERA` puntúa una carrera grabada por cómo condujiste, no solo por llegar.
+- **El Descenso** — `--descent [SEMILLA]` / `?descent=SEMILLA`: una carretera en la que cada tramo es una copia menor del anterior con una curva más cerrada, como un zoom en una espiral. Tiene un código de etapa normal, así que se puede compartir, grabar y verificar.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…`: una melodía escrita con nombres de notas se convierte en etapa (sus subidas y bajadas dan forma a la carretera, su extensión a las colinas); `--midi ARCHIVO` hace lo contrario y escribe la carretera de cualquier etapa como melodía MIDI.
+- **Atlas vivo** — `--atlas X,Y` / `?atlas=X,Y`: un mundo sin fin donde las dos coordenadas son toda la dirección. Cada jugador ve el mismo terreno sin servidor, las casillas vecinas comparten paisaje y alrededor de la casilla se imprime un pequeño mapa.
 
 ## Cómo se sitúa, con honestidad
 

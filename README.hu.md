@@ -89,6 +89,14 @@ Minden országnak saját versenyautója van: nemzeti színekkel festett (közel�
 - **Egy szöveg útja** — `--word "SZÖVEG"` / `?word=SZÖVEG`: egy szóból, névből vagy verssorból szakasz lesz. A betűk minden negyede egy tájat választ, a magánhangzók aránya adja a dombokat, a magánhangzó–mássalhangzó váltások adják a kanyarokat, a betűk száma adja a hosszt.
 - **A Visszhang** — `--echo` / `?echo` Endless módban: az utolsó három körödben vezetett autók szilárd forgalomként térnek vissza, két másodperc különbséggel; egy korábbi kör legyőzéséhez utol kell érned és meg kell kerülnöd.
 - **A város emlékszik rád** — egy szakasz minden városa megőrzi a hírnevedet a futamok között (-3-tól 3-ig). Ha szabályosan haladsz át rajta, nő; 2-től a lámpái zöldhullámra váltanak. Ha szabálysértést követsz el, csökken; -2-től a rendőrség sokkal kisebb sebességet tűr el.
+- **Ellenőrzött ranglista** — pull requesttel adj hozzá egy futamfájlt a `leaderboard/runs` mappához; a CI minden futamot magával a játékkal játszik vissza (`turbo --board DIR`), és közzéteszi a `LEADERBOARD.md`-t. Csak a visszajátszott idők látszanak, a be nem fejezett futamot elutasítja.
+- **Váltó levélben** — a `turbo --letter run.tcr --name TE` egy futamból szöveges kihívást csinál; egy barát a `--letter FÁJL`-lal megnyitja, ugyanazt a szakaszt vezeti, és `--answer FUTAM`-mal válaszol, a játék pedig megmondja, ki nyert és mennyivel.
+- **Hangos navigátor** — `?voice`: rallyjegyzetek („jobbra 3 hosszú, szűkül”), a böngésző a felület nyelvén mondja, kanyaronként egyszer, nagyjából két és fél másodperccel előbb.
+- **Futam hallás után** — `?ear`: a képernyő elsötétül; sztereó hang jelzi, melyik oldalon van az út közepe, a sebességgel magasodik, a szélnél pedig berreg, miközben a navigátor mondja a kanyarokat.
+- **Autósiskola** — a `--school` négy leckét sorol fel (maradj az úton, finom kéz, tiszta vezetés, időtartalék); a `--school N FUTAM` a rögzített futamot azzal pontozza, hogyan vezettél, nem csak a célba éréssel.
+- **A Leereszkedés** — `--descent [VETŐMAG]` / `?descent=VETŐMAG`: olyan út, ahol minden szakasz az előző kisebb másolata szűkebb kanyarral, mintha egy spirálba nagyítanál. Közönséges szakaszkódja van, így megosztható, rögzíthető és ellenőrizhető.
+- **Partitúra** — `--melody "C4 E4 G4"` / `?melody=…`: a hangjegynevekkel leírt dallamból szakasz lesz (emelkedései és ereszkedései adják az út alakját, hangterjedelme a dombokat); a `--midi FÁJL` az ellenkező irányba megy, és bármely szakasz útját MIDI-dallamként írja ki.
+- **Élő atlasz** — `--atlas X,Y` / `?atlas=X,Y`: végtelen világ, ahol a két koordináta a teljes cím. Minden játékos ugyanazt a tájat látja szerver nélkül, a szomszédos mezők közös tájat osztanak, és a mező körül egy kis térkép is megjelenik.
 
 ## Hogyan áll a többiekhez képest, őszintén
 

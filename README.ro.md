@@ -89,6 +89,14 @@ Fiecare țară are propria mașină de curse: o livrea pictată din culorile na�
 - **Drumul unui text** — `--word "TEXT"` / `?word=TEXT`: un cuvânt, un nume sau un vers devine etapă. Fiecare sfert al literelor alege un peisaj, ponderea vocalelor dă dealurile, alternanța vocală–consoană dă curbele, numărul de litere dă lungimea.
 - **Ecoul** — `--echo` / `?echo` în Endless: mașinile conduse de tine în ultimele trei tururi revin ca trafic solid, la două secunde una de alta; ca să bați un tur trecut trebuie să-l ajungi și să-l ocolești.
 - **Orașul te ține minte** — fiecare oraș al unei etape păstrează o reputație între curse (de la -3 la 3). Dacă îl traversezi curat, crește; de la 2 semafoarele trec pe undă verde. Dacă faci abateri, scade; de la -2 poliția tolerează mult mai puțină viteză.
+- **Clasament verificat** — adaugi un fișier de cursă în `leaderboard/runs` printr-un pull request; CI rejoacă fiecare cursă cu jocul însuși (`turbo --board DIR`) și publică `LEADERBOARD.md`. Apar doar timpii rejucați, iar o cursă care nu se termină este respinsă.
+- **Releu prin scrisoare** — `turbo --letter run.tcr --name TU` transformă o cursă într-o provocare text; un prieten o deschide cu `--letter FIȘIER`, conduce aceeași etapă și răspunde cu `--answer CURSĂ`, iar jocul spune cine a câștigat și cu cât.
+- **Copilot vocal** — `?voice`: note de raliu („dreapta 3 lung, se strânge”) rostite de browser în limba interfeței, o singură dată pe curbă, cu circa două secunde și jumătate înainte.
+- **Cursă după ureche** — `?ear`: ecranul se întunecă; un sunet stereo stă pe partea unde se află centrul șoselei, se ridică odată cu viteza și vâjâie lângă margine, în timp ce copilotul rostește curbele.
+- **Școala de șoferi** — `--school` listează patru lecții (rămâi pe șosea, mâini ușoare, condus curat, timp în plus); `--school N CURSĂ` notează o cursă înregistrată după felul în care ai condus, nu doar după terminare.
+- **Coborârea** — `--descent [SEED]` / `?descent=SEED`: un drum în care fiecare piesă e o copie mai mică a celei dinainte, cu o curbă mai strânsă, așa că etapa pare un zoom într-o spirală. Are un cod de etapă obișnuit, deci poate fi partajată, înregistrată și verificată.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…`: o melodie scrisă cu nume de note devine etapă (urcușurile și coborâșurile ei dau drumul, ambitusul dă dealurile); `--midi FIȘIER` merge în sens invers și scrie drumul oricărei etape ca melodie MIDI.
+- **Atlasul viu** — `--atlas X,Y` / `?atlas=X,Y`: o lume fără sfârșit în care cele două coordonate sunt toată adresa. Fiecare jucător vede același teren fără server, dalele vecine au același peisaj, iar în jurul dalei se afișează o hartă mică.
 
 ## Cum stă față de alții, sincer
 

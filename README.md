@@ -86,6 +86,14 @@ Every country has its own race car: a livery painted from its national colours (
 - **The road of a text** — `--word "TEXT"` / `?word=TEXT`: a word, a name or a line of verse becomes a stage. Each quarter of the letters picks a landscape, the share of vowels sets the hills, the switches between vowels and consonants set the bends, the number of letters sets the length.
 - **Echo** — `--echo` / `?echo` in Endless: the cars you drove in your last three laps come back as solid traffic, two seconds apart; to beat a past lap you must catch it and get around it.
 - **The city remembers you** — every city of a stage keeps a reputation between runs (-3 to 3). Cross it cleanly and it rises; from 2 its lights turn to a green wave. Commit offences and it falls; from -2 the police tolerate far less speed.
+- **Verified leaderboard** — add a run file to `leaderboard/runs` by pull request; CI replays every run with the game itself (`turbo --board DIR`) and publishes `LEADERBOARD.md`. Only replayed times are shown and a run that does not finish is rejected.
+- **Relay by letter** — `turbo --letter run.tcr --name YOU` turns a run into a text challenge; a friend opens it with `--letter FILE`, drives the same stage and answers with `--answer RUN`, and the game says who won and by how much.
+- **Voice co-driver** — `?voice`: rally pace notes ("right 3 long, tightens") spoken by the browser in the interface language, once per bend, about two and a half seconds ahead.
+- **Race by ear** — `?ear`: the screen goes dark; a stereo tone sits on the side the road centre lies on, rises with speed and buzzes near the edge, while the co-driver speaks the bends.
+- **Driving school** — `--school` lists four lessons (stay on the road, gentle hands, clean driving, time in hand); `--school N RUN` grades a recorded run by how you drove, not only by finishing.
+- **The Descent** — `--descent [SEED]` / `?descent=SEED`: a road in which every piece is a smaller copy of the last with a tighter bend, so the stage seems to zoom into a spiral. It has a normal stage code, so it can be shared, recorded and verified.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…`: a tune written as note names becomes a stage (its rises and falls shape the road, its range the hills); `--midi FILE` goes the other way and writes any stage's road as a MIDI melody.
+- **Living Atlas** — `--atlas X,Y` / `?atlas=X,Y`: an endless world where the two coordinates are the whole address. Every player sees the same land with no server, neighbouring tiles share their landscape, and a small map is printed around the tile.
 
 ## How it compares, honestly
 

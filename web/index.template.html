@@ -225,7 +225,8 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  /* ?word=TEXT: the road of a text (StageCode::from_text) */
  const wordQ=(q.get("word")||"").trim().slice(0,60);
  const descQ=q.has("descent")?((q.get("descent")||"2026").replace(/\D/g,"").slice(0,9)||"2026"):"";
- const codeQ=descQ?"descent:"+descQ:wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
+ const melQ=(q.get("melody")||"").trim().slice(0,300),atlQ=q.has("atlas")?(q.get("atlas")||"0,0").replace(/[^0-9,\-]/g,"").slice(0,24):"";
+ const codeQ=atlQ?"atlas:"+atlQ:melQ?"melody:"+melQ:descQ?"descent:"+descQ:wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
  if(codeQ&&codeQ.length<300){const b=new TextEncoder().encode(codeQ);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);
   if(e.code_load(b.length)){e.set_pick(0);modeCode=e.code_mode();bestKey="turbocursa.best.code."+codeQ.slice(0,40);e.init(e.code_seed()>>>0,modeCode)}}
  try{const sv=localStorage.getItem("turbocursa.profile");if(sv&&sv.length<512){const b=new TextEncoder().encode(sv);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.profile_load(b.length)}}catch(x){}

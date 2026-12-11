@@ -396,6 +396,14 @@ pub extern "C" fn code_load(n: u32) -> u32 {
     // `descent:SEED` = the Descent, the zoom stage (`?descent=SEED`)
     let parsed = if let Some(w) = txt.strip_prefix("word:") {
         crate::share::StageCode::from_text(w)
+    } else if let Some(m) = txt.strip_prefix("melody:") {
+        crate::partitura::stage_from_melody(m)
+    } else if let Some(v) = txt.strip_prefix("atlas:") {
+        let mut it = v.split(',').map(|n| n.trim().parse::<i32>().unwrap_or(0));
+        Some(crate::atlas::tile(
+            it.next().unwrap_or(0),
+            it.next().unwrap_or(0),
+        ))
     } else if let Some(n) = txt.strip_prefix("descent:") {
         Some(crate::share::StageCode::descent(
             n.trim().parse().unwrap_or(2026),

@@ -5,7 +5,7 @@ Thanks for helping. TURBOCURSA is a clean-room project: **all code and art must 
 ## Ground rules
 
 - **Clean-room.** Do not copy code, sprites, sounds, track data or ROM-derived material from other games or emulators (including Cannonball, whose core is non-commercial). Do not use third-party trademarks in code, UI or docs.
-- **Licence.** Contributions are accepted under the MIT licence of this repository.
+- **Licence.** Contributions are accepted under the Apache-2.0 licence of this repository.
 - **Tests.** Run `./check.sh` (about 9 minutes) before opening a pull request; CI runs the same checks.
 - **Languages.** UI strings exist in 8 languages (en, ro, fr, it, es, pt, de, hu). A new string needs all 8.
 - **Dependencies.** Keep the web build dependency-free and the native build small; propose new crates in an issue first. Update `THIRD_PARTY_LICENSES.md` if dependencies change.

@@ -89,12 +89,20 @@ Cada país tem o seu carro de corrida: uma pintura com as cores nacionais (aprox
 - **A estrada de um texto** — `--word "TEXTO"` / `?word=TEXTO`: uma palavra, um nome ou um verso torna-se uma etapa. Cada quarto das letras escolhe uma paisagem, a proporção de vogais define as colinas, as alternâncias vogal–consoante definem as curvas, o número de letras define o comprimento.
 - **O Eco** — `--echo` / `?echo` em Endless: os carros que conduziu nas últimas três voltas regressam como tráfego sólido, com dois segundos de intervalo; para bater uma volta passada tem de a alcançar e contornar.
 - **A cidade lembra-se de si** — cada cidade de uma etapa guarda uma reputação entre corridas (de -3 a 3). Atravesse-a sem infrações e ela sobe; a partir de 2 os semáforos passam a onda verde. Cometa infrações e ela desce; a partir de -2 a polícia tolera muito menos velocidade.
+- **Classificação verificada** — acrescente um ficheiro de corrida em `leaderboard/runs` por pull request; a CI repete cada corrida com o próprio jogo (`turbo --board DIR`) e publica `LEADERBOARD.md`. Só aparecem os tempos repetidos e uma corrida que não chega ao fim é rejeitada.
+- **Estafeta por carta** — `turbo --letter run.tcr --name VOCÊ` transforma uma corrida num desafio de texto; um amigo abre-o com `--letter FICHEIRO`, conduz a mesma etapa e responde com `--answer CORRIDA`, e o jogo diz quem ganhou e por quanto.
+- **Copiloto de voz** — `?voice`: notas de rali (« direita 3 longo, fecha ») ditas pelo navegador na língua da interface, uma vez por curva, cerca de dois segundos e meio antes.
+- **Corrida de ouvido** — `?ear`: o ecrã apaga-se; um tom estéreo fica do lado em que está o centro da estrada, sobe com a velocidade e zumbe perto da berma, enquanto o copiloto diz as curvas.
+- **Escola de condução** — `--school` lista quatro lições (ficar na estrada, mãos suaves, condução limpa, tempo de sobra); `--school N CORRIDA` avalia uma corrida gravada pela forma como conduziu, não só pela chegada.
+- **A Descida** — `--descent [SEMENTE]` / `?descent=SEMENTE`: uma estrada em que cada troço é uma cópia menor do anterior com uma curva mais fechada, como um zoom numa espiral. Tem um código de etapa normal, por isso pode ser partilhada, gravada e verificada.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…`: uma melodia escrita com nomes de notas torna-se uma etapa (as subidas e descidas dão forma à estrada, a extensão às colinas); `--midi FICHEIRO` faz o inverso e escreve a estrada de qualquer etapa como melodia MIDI.
+- **Atlas vivo** — `--atlas X,Y` / `?atlas=X,Y`: um mundo sem fim onde as duas coordenadas são todo o endereço. Cada jogador vê o mesmo terreno sem servidor, as peças vizinhas partilham a paisagem e à volta da peça é impresso um pequeno mapa.
 
 ## Como se posiciona, com honestidade
 
 Comparámos o TURBOCURSA, em novembro de 2026, com os jogos de corrida pseudo-3D de código aberto e comerciais que encontrámos. Os factos vêm de páginas públicas; os veredictos são nossos e, como escrevemos o código, leia-os com essa reserva.
 
-- Onde ganha: licença MIT e nenhum recurso de outro jogo (o Cannonball exige as ROM originais e o seu núcleo libretro é não comercial; o javascript-racer é um pequeno tutorial), o mesmo código para o computador e o navegador, 8 idiomas, um binário de cerca de 2,5 MB e cerca de 200 testes automáticos.
+- Onde ganha: licença Apache-2.0 e nenhum recurso de outro jogo (o Cannonball exige as ROM originais e o seu núcleo libretro é não comercial; o javascript-racer é um pequeno tutorial), o mesmo código para o computador e o navegador, 8 idiomas, um binário de cerca de 2,5 MB e cerca de 200 testes automáticos.
 - Nos modos está a par dos jogos retro comerciais: carreira, campeonatos, voltas por país, desafios diários e semanais, rali, ecrã dividido para 3 ou 4, fantasmas, um editor de etapas e doze etapas escolhidas.
 - Onde perde: imagem e arte. A imagem base é de 640×400 ampliada e os veículos são formas simples, longe do acabamento do Slipstream ou do aspeto 4K do Horizon Chase.
 - Onde perde: as provas. Um só autor e uma primeira versão em novembro de 2026, sem testadores externos, enquanto os jogos comerciais têm milhares de críticas de jogadores e anos de afinação.

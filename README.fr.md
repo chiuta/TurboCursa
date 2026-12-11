@@ -89,6 +89,14 @@ Chaque pays a sa propre voiture de course : une livrée peinte aux couleurs nati
 - **La route d'un texte** — `--word "TEXTE"` / `?word=TEXTE` : un mot, un nom ou un vers devient une étape. Chaque quart des lettres choisit un paysage, la part de voyelles règle les collines, les alternances voyelle–consonne règlent les virages, le nombre de lettres règle la longueur.
 - **L'Écho** — `--echo` / `?echo` en mode Endless : les voitures que vous avez conduites lors de vos trois derniers tours reviennent comme trafic solide, à deux secondes d'écart ; pour battre un tour passé, il faut le rattraper et le contourner.
 - **La ville se souvient de vous** — chaque ville d'une étape garde une réputation entre les courses (de -3 à 3). Traversez-la proprement et elle monte ; à partir de 2, ses feux passent en onde verte. Commettez des infractions et elle baisse ; à partir de -2, la police tolère beaucoup moins de vitesse.
+- **Classement vérifié** — ajoutez un fichier de course dans `leaderboard/runs` par pull request ; la CI rejoue chaque course avec le jeu lui-même (`turbo --board DIR`) et publie `LEADERBOARD.md`. Seuls les temps rejoués sont affichés et une course qui n'arrive pas au bout est rejetée.
+- **Relais par lettre** — `turbo --letter run.tcr --name VOUS` transforme une course en défi texte ; un ami l'ouvre avec `--letter FICHIER`, conduit la même étape et répond avec `--answer COURSE`, et le jeu dit qui a gagné et de combien.
+- **Copilote vocal** — `?voice` : des notes de rallye (« droite 3 long, se resserre ») dites par le navigateur dans la langue de l'interface, une fois par virage, environ deux secondes et demie à l'avance.
+- **Course à l'oreille** — `?ear` : l'écran s'éteint ; un son stéréo se place du côté où se trouve le centre de la route, monte avec la vitesse et bourdonne près du bord, pendant que le copilote annonce les virages.
+- **Auto-école** — `--school` liste quatre leçons (rester sur la route, mains douces, conduite propre, du temps en réserve) ; `--school N COURSE` note une course enregistrée selon la façon de conduire, pas seulement l'arrivée.
+- **La Descente** — `--descent [GRAINE]` / `?descent=GRAINE` : une route où chaque morceau est une copie réduite du précédent avec un virage plus serré, comme un zoom dans une spirale. Elle a un code d'étape ordinaire : on peut la partager, l'enregistrer et la vérifier.
+- **Partitura** — `--melody "C4 E4 G4"` / `?melody=…` : un air écrit en noms de notes devient une étape (ses montées et descentes dessinent la route, son ambitus les collines) ; `--midi FICHIER` fait l'inverse et écrit la route de n'importe quelle étape en mélodie MIDI.
+- **Atlas vivant** — `--atlas X,Y` / `?atlas=X,Y` : un monde sans fin où les deux coordonnées sont toute l'adresse. Chaque joueur voit le même terrain sans serveur, les tuiles voisines partagent leur paysage, et une petite carte s'affiche autour de la tuile.
 
 ## Comment il se situe, en toute honnêteté
 
