@@ -20,7 +20,7 @@ fn bits(i: &Input) -> u8 {
         | (i.turbo as u8) << 4
 }
 
-fn input(b: u8) -> Input {
+pub fn input(b: u8) -> Input {
     Input {
         left: b & 1 != 0,
         right: b & 2 != 0,

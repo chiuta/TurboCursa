@@ -4,11 +4,12 @@ use turbocursa::game::State;
 use turbocursa::run::{Run, DT, MAX_STEPS};
 
 fn main() {
-    let n: usize = std::env::args()
-        .nth(1)
-        .and_then(|a| a.parse().ok())
-        .unwrap_or(1);
-    let stage = turbocursa::showcase::stage(n).expect("stage 1-12");
+    let a = std::env::args().nth(1).unwrap_or_default();
+    let stage = if a == "descent" {
+        turbocursa::share::StageCode::descent(2026)
+    } else {
+        turbocursa::showcase::stage(a.parse().unwrap_or(1)).expect("stage 1-12 or 'descent'")
+    };
     let mut run = Run::new(stage);
     let mut g = run.game();
     let mut ace = turbocursa::ace::Ace::new();

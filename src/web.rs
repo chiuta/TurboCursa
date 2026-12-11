@@ -20,6 +20,7 @@ enum Mode {
 
 struct App {
     mode: Mode,
+    codriver: crate::codriver::CoDriver,
     /// `?demo`: the pilot drives every stage in turn and nothing is recorded
     demo: Option<crate::ace::Demo>,
     fb: Vec<u32>,
@@ -392,9 +393,15 @@ pub extern "C" fn code_load(n: u32) -> u32 {
         return 1;
     }
     // `word:TEXT` = the road of a text (`?word=TEXT`)
-    let parsed = match txt.strip_prefix("word:") {
-        Some(w) => crate::share::StageCode::from_text(w),
-        None => crate::share::StageCode::decode(&txt),
+    // `descent:SEED` = the Descent, the zoom stage (`?descent=SEED`)
+    let parsed = if let Some(w) = txt.strip_prefix("word:") {
+        crate::share::StageCode::from_text(w)
+    } else if let Some(n) = txt.strip_prefix("descent:") {
+        Some(crate::share::StageCode::descent(
+            n.trim().parse().unwrap_or(2026),
+        ))
+    } else {
+        crate::share::StageCode::decode(&txt)
     };
     let Some(c) = parsed else {
         return 0;
@@ -1023,6 +1030,7 @@ pub extern "C" fn init(seed: u32, mode: u32) {
         back: false,
         seed,
         code: mode,
+        codriver: crate::codriver::CoDriver::new(),
         save_buf: Vec::new(),
         synth: None,
         aparams: AudioParams::default(),
@@ -1450,4 +1458,49 @@ pub extern "C" fn pause_ctl(cmd: u32) -> u32 {
         }
     }
     0
+}
+
+/// The next pace note to speak, in the interface language (0 when there is none right now).
+/// The page reads it with `buf_ptr` and gives it to the browser's speech synthesis.
+#[no_mangle]
+pub extern "C" fn codriver_say() -> u32 {
+    let mut guard = APP
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let a = guard.as_mut().expect("init first");
+    let said = match &a.mode {
+        Mode::Single(g) if g.state == crate::game::State::Playing => a
+            .codriver
+            .next(g)
+            .map(|c| crate::codriver::say(crate::i18n::lang(), &c)),
+        _ => None,
+    };
+    match said {
+        Some(t) => {
+            a.save_buf = t.into_bytes();
+            a.save_buf.len() as u32
+        }
+        None => 0,
+    }
+}
+
+/// Race-by-ear cue for the single-player car: 0 = pan (-1..1), 1 = tone in hertz, 2 = edge warning
+/// (0..1). All zero outside a running single-player stage.
+#[no_mangle]
+pub extern "C" fn ear_cue(k: u32) -> f32 {
+    let guard = APP
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let a = guard.as_ref().expect("init first");
+    match &a.mode {
+        Mode::Single(g) if g.state == crate::game::State::Playing => {
+            let c = crate::ear::cue(g);
+            match k {
+                0 => c.pan,
+                1 => c.hz,
+                _ => c.edge,
+            }
+        }
+        _ => 0.0,
+    }
 }

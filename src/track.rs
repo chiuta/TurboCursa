@@ -168,6 +168,23 @@ impl Builder {
 /// (enter, hold, leave, curve, hill)
 type Piece = (usize, usize, usize, f32, f32);
 
+/// The Descent: every piece is a smaller copy of the one before (80 % of its length) with a
+/// tighter bend, and the bends alternate, so the road seems to zoom into a spiral. No hills, so the
+/// loop always closes.
+fn descent_script(count: usize, flip: bool) -> Vec<Piece> {
+    let mut v = Vec::new();
+    let mut s = 1.0f32;
+    for k in 0..count {
+        let dir = if (k % 2 == 0) != flip { 1.0 } else { -1.0 };
+        let hold = (70.0 * s).max(10.0) as usize;
+        let ramp = (26.0 * s).max(9.0) as usize;
+        let curve = dir * (1.1 + 5.2 * (1.0 - s)).min(6.2);
+        v.push((ramp, hold, ramp, curve, 0.0));
+        s *= 0.8;
+    }
+    v
+}
+
 /// Fractal stage layout: curve and hill profiles are fBm samples, so every seed is a new road.
 fn gen_script(
     rng: &mut Rng,
@@ -214,7 +231,7 @@ pub struct Layout {
     pub twist: u8,
     /// 0..=3: how hilly (0.3x, 1x, 1.6x, 2.2x)
     pub hills: u8,
-    /// 0..=2: pieces per landscape (6, 9, 12)
+    /// 0..=2: pieces per landscape (6, 9, 12); 3 = the Descent (nine pieces that shrink and tighten)
     pub length: u8,
 }
 
@@ -243,7 +260,8 @@ impl Layout {
         }
         self.twist = self.twist.min(3);
         self.hills = self.hills.min(3);
-        self.length = self.length.min(2);
+        // 3 = the Descent: a self-similar road that zooms into ever tighter bends
+        self.length = self.length.min(3);
         self
     }
 }
@@ -264,7 +282,8 @@ pub fn build(seed: u64) -> Track {
     let layout = LAYOUT.with(|l| l.get());
     let twist = [0.4, 1.0, 1.5, 2.0][layout.twist as usize];
     let hills = [0.3, 1.0, 1.6, 2.2][layout.hills as usize];
-    let count = [6usize, 9, 12][layout.length as usize];
+    let descent = layout.length == 3;
+    let count = [6usize, 9, 12, 9][layout.length as usize];
     let s32 = (seed as u32).wrapping_mul(2_654_435_761) ^ 0x5bd1_e995;
     let mut rng = Rng::new(seed ^ 0xC0FFEE);
     let mut b = Builder {
@@ -294,6 +313,9 @@ pub fn build(seed: u64) -> Track {
         }
         b.biome = biome;
         let mut script = gen_script(&mut rng, s32, biome as u32, count, twist, hills);
+        if descent {
+            script = descent_script(count, stage % 2 == 1);
+        }
         if stage == 0 {
             script[0] = (20, 40, 20, 0.0, 0.0);
             // the flat start piece removed some elevation: re-balance the rest so the loop still closes

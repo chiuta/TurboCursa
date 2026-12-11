@@ -82,6 +82,7 @@ body.rot #wrap{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transfor
  body[data-o=l] #pad button span{font-size:9px;letter-spacing:0}
  body[data-o=l] #pad .sm{width:38px;height:32px;font-size:13px;opacity:.55}
 }
+body.ear #c{visibility:hidden}
 </style></head><body>
 <div id="wrap">
 <div id="bar"><div class="grp"><label for="md" id="mdl"></label><select id="md"></select><a id="m3" href="?">·</a><a id="cd" href="#" role="button">⌨</a><button id="hq" type="button" aria-label="Resolution" aria-pressed="false">SD</button></div>
@@ -223,7 +224,8 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  const scN=+(q.get("showcase")||0);
  /* ?word=TEXT: the road of a text (StageCode::from_text) */
  const wordQ=(q.get("word")||"").trim().slice(0,60);
- const codeQ=wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
+ const descQ=q.has("descent")?((q.get("descent")||"2026").replace(/\D/g,"").slice(0,9)||"2026"):"";
+ const codeQ=descQ?"descent:"+descQ:wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
  if(codeQ&&codeQ.length<300){const b=new TextEncoder().encode(codeQ);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);
   if(e.code_load(b.length)){e.set_pick(0);modeCode=e.code_mode();bestKey="turbocursa.best.code."+codeQ.slice(0,40);e.init(e.code_seed()>>>0,modeCode)}}
  try{const sv=localStorage.getItem("turbocursa.profile");if(sv&&sv.length<512){const b=new TextEncoder().encode(sv);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.profile_load(b.length)}}catch(x){}
@@ -342,9 +344,22 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  const release=()=>{if(bits){bits=0;push()}e.pause_ctl(1)};
  addEventListener("blur",release);
  document.addEventListener("visibilitychange",()=>{if(document.hidden){release();if(actx&&actx.state==="running")actx.suspend().catch(()=>{})}else if(actx&&actx.state==="suspended"&&!muted)actx.resume().catch(()=>{})});
+ const voiceQ=q.has("voice")||q.has("ear"),earQ=q.has("ear");
+ if(earQ)document.body.classList.add("ear");
+ const SPEECH={en:"en-US",ro:"ro-RO",fr:"fr-FR",it:"it-IT",es:"es-ES",pt:"pt-PT",de:"de-DE",hu:"hu-HU"};
+ let earOsc=null,earPan=null,earAmp=null;
+ function guide(){
+  if(voiceQ&&e.codriver_say&&window.speechSynthesis){const n=e.codriver_say();if(n){try{const p=e.buf_ptr(n),u=new SpeechSynthesisUtterance(new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)));u.lang=SPEECH[lang]||"en-US";u.rate=1.15;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}}}
+  if(earQ&&actx&&e.ear_cue&&!muted){try{
+   if(!earOsc){earOsc=actx.createOscillator();earOsc.type="triangle";earAmp=actx.createGain();earAmp.gain.value=0;earPan=actx.createStereoPanner?actx.createStereoPanner():null;earOsc.connect(earAmp);earPan?(earAmp.connect(earPan),earPan.connect(actx.destination)):earAmp.connect(actx.destination);earOsc.start()}
+   const hz=e.ear_cue(1),on=hz>0,t=actx.currentTime,edge=e.ear_cue(2);
+   earOsc.frequency.setTargetAtTime(hz||220,t,.05);if(earPan)earPan.pan.setTargetAtTime(e.ear_cue(0),t,.05);
+   earAmp.gain.setTargetAtTime(on?(edge>0?(Math.floor(t*14)%2?.28:.04):.12):0,t,.02)}catch(x){}}
+ }
  let last=performance.now(),prevState=0,img=null,imgBuf=null,imgPtr=0,dead=false;
  (function loop(t){if(dead)return;try{const dt=Math.min(Math.max((t-last)/1000,0),.05);last=t;pollPad();
   const p=e.frame(dt);if(!img||imgBuf!==e.memory.buffer||imgPtr!==p){imgBuf=e.memory.buffer;imgPtr=p;img=new ImageData(new Uint8ClampedArray(imgBuf,p,W*H*4),W,H)}if(hd){ox.putImageData(img,0,0);mx.imageSmoothingEnabled=false;mx.drawImage(oc,0,0,W*MK,H*MK);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(mid,0,0,PW,PH)}else ctx.putImageData(img,0,0);
+  guide();
   const st=e.state_code();
   if(st!==prevState&&st!==2)e.set_best(bestVal());
   if(st!==prevState&&st===2){const s=e.score();if(s>bestVal()){try{localStorage.setItem(bestKey,String(s))}catch(x){}applyLang()}}

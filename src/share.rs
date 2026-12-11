@@ -214,6 +214,14 @@ impl StageCode {
         )
     }
 
+    /// The Descent: a stage whose road is a self-similar zoom into ever tighter bends.
+    pub fn descent(seed: u32) -> StageCode {
+        let mut c = StageCode::default();
+        c.seed = seed;
+        c.layout.length = 3;
+        c.sanitized()
+    }
+
     /// Builds the game this code describes (single player).
     pub fn game(&self) -> crate::game::Game {
         let c = self.sanitized();

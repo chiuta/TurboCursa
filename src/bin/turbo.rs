@@ -183,6 +183,12 @@ const KNOWN_FLAGS: &[&str] = &[
     "--record",
     "--echo",
     "--verify",
+    "--board",
+    "--letter",
+    "--answer",
+    "--name",
+    "--school",
+    "--descent",
     "--film",
     "--out",
     "--size",
@@ -239,8 +245,8 @@ Car:     --car RO  --class sports|sedan|city|truck|...  --level easy|normal|hard
 World:   --weather clear|rain|storm|fog|snow|...|auto  --surface asphalt|icelake|...|auto  --time auto|dawn|day|dusk|night
 Access:  --colorblind protan|deutan|tritan|contrast  --assist 0-3  --slow 40-100  --calm (reduced motion)  --hd or --res hd|2k|3k|4k|8k (sharp upscale, borderless)  --large  --lang en|ro|fr|it|es|pt|de|hu
 Extras:  --demo (the pilot drives every level)  --garage  --music 0-3  --mph  --keys 0-3  --seed N  --nopick
-Stages:  --showcase [1-12]  --word TEXT (the road of a text)  --echo (Endless: your past laps return as traffic)
-Runs:    --record FILE (with a coded stage)  --verify FILE  --film FILE --out DIR [--size WxH] [--fps 10|12|15|20|30|60]
+Stages:  --descent [SEED]  --showcase [1-12]  --word TEXT (the road of a text)  --echo (Endless: your past laps return as traffic)
+Runs:    --board DIR  --letter RUN|LETTER [--name N] [--answer RUN]  --school [N RUN]  --record FILE (with a coded stage)  --verify FILE  --film FILE --out DIR [--size WxH] [--fps 10|12|15|20|30|60]
 Other:   -h, --help  -V, --version
 
 In a race: arrows steer, Space turbo, Esc pause (Enter restarts, Esc resumes), P photo mode.
@@ -309,6 +315,125 @@ fn main() {
             }
         }
         return;
+    }
+    // --board DIR [--out FILE]: replay every *.tcr in DIR and print the verified leaderboard
+    if let Some(dir) = arg("--board") {
+        let mut v = Vec::new();
+        let mut bad = 0;
+        if let Ok(rd) = std::fs::read_dir(&dir) {
+            let mut paths: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+            paths.sort();
+            for p in paths {
+                if p.extension().and_then(|e| e.to_str()) != Some("tcr") {
+                    continue;
+                }
+                match read_small(&p)
+                    .ok()
+                    .and_then(|t| turbocursa::board::parse_entry(&t))
+                {
+                    Some(e) if e.outcome.finished => v.push(e),
+                    _ => {
+                        bad += 1;
+                        eprintln!("rejected: {}", p.display());
+                    }
+                }
+            }
+        }
+        let md = turbocursa::board::markdown(&turbocursa::board::rank(v));
+        match arg("--out") {
+            Some(f) => std::fs::write(f, &md).expect("write board"),
+            None => print!("{md}"),
+        }
+        std::process::exit(if bad > 0 { 2 } else { 0 });
+    }
+    // --letter RUNFILE [--name N]: write a challenge letter; --letter LETTER --answer RUNFILE: reply
+    if let Some(src) = arg("--letter") {
+        let txt = read_small(&src).unwrap_or(src);
+        if let Some(l) = turbocursa::board::letter_open(&txt) {
+            println!(
+                "letter from {}: stage {} to beat {:.3} s",
+                l.name,
+                l.run.stage.encode(),
+                l.outcome.secs
+            );
+            if let Some(a) = arg("--answer") {
+                let at = read_small(&a).unwrap_or(a);
+                let Some(r) = turbocursa::run::Run::decode(&at) else {
+                    eprintln!("invalid run code");
+                    std::process::exit(1);
+                };
+                use turbocursa::board::Verdict::*;
+                match turbocursa::board::letter_answer(&l, &r) {
+                    Won(d) => println!("answer wins by {d:.3} s"),
+                    Lost(d) => println!("answer loses by {d:.3} s"),
+                    WrongStage => {
+                        println!("answer is on another stage");
+                        std::process::exit(1)
+                    }
+                    NotFinished => {
+                        println!("answer never finished");
+                        std::process::exit(1)
+                    }
+                }
+            }
+        } else {
+            let first = txt.lines().next().unwrap_or("").trim().to_string();
+            let Some(r) = turbocursa::run::Run::decode(&first) else {
+                eprintln!("neither a letter nor a run");
+                std::process::exit(1);
+            };
+            println!(
+                "{}",
+                turbocursa::board::letter_make(&arg("--name").unwrap_or_default(), &r)
+            );
+        }
+        return;
+    }
+    // --school [N [RUN]]: list the lessons, or grade a recorded run for lesson N (1-4)
+    if let Some(a) = arg("--school") {
+        if let Some(l) = arg("--lang").and_then(|v| turbocursa::i18n::Lang::parse(&v)) {
+            turbocursa::i18n::set_lang(l);
+        }
+        let l = turbocursa::i18n::lang();
+        let n: usize = a.parse().unwrap_or(0);
+        if n == 0 || n > turbocursa::school::LESSONS.len() {
+            for (i, ls) in turbocursa::school::LESSONS.iter().enumerate() {
+                println!(
+                    "{}. {} (showcase stage {}): {}",
+                    i + 1,
+                    turbocursa::school::title(l, i),
+                    ls.stage,
+                    turbocursa::school::tip(l, i)
+                );
+            }
+            println!("drive one with: turbo --showcase STAGE --record run.tcr, grade with: turbo --school N run.tcr");
+            return;
+        }
+        let rf = std::env::args()
+            .skip_while(|x| x != "--school")
+            .nth(2)
+            .unwrap_or_default();
+        let txt = read_small(&rf).unwrap_or(rf);
+        let Some(run) = turbocursa::run::Run::decode(&txt) else {
+            eprintln!("invalid run code");
+            std::process::exit(1);
+        };
+        match turbocursa::school::grade(n - 1, &run) {
+            Some(g) => {
+                println!(
+                    "{}: {} (measured {:.1}, finished {})",
+                    turbocursa::school::title(l, n - 1),
+                    if g.pass { "PASSED" } else { "not yet" },
+                    g.value,
+                    g.finished
+                );
+                std::process::exit(if g.pass { 0 } else { 3 });
+            }
+            None => {
+                eprintln!("this run is not on that lesson's stage");
+                std::process::exit(1);
+            }
+        }
     }
     // --film FILE|CODE --out DIR [--size WxH] [--fps N]: render a recorded run natively at any
     // size with moving film cameras, as numbered PNG frames
@@ -432,7 +557,12 @@ fn main() {
     }
     garage.apply();
     let stock = args.iter().any(|a| {
-        a == "--daily" || a == "--weekly" || a == "--code" || a == "--showcase" || a == "--word"
+        a == "--daily"
+            || a == "--weekly"
+            || a == "--code"
+            || a == "--showcase"
+            || a == "--word"
+            || a == "--descent"
     });
     turbocursa::garage::set_stock(stock);
     let weekly_on = args.iter().any(|a| a == "--weekly");
@@ -844,7 +974,17 @@ fn main() {
     } else if arg("--word").is_some() {
         eprintln!("--word needs a text with at least one letter");
     }
+    // --descent [SEED]: the zoom stage, a road that shrinks into ever tighter bends
+    let descent = args.iter().any(|a| a == "--descent").then(|| {
+        let seed = arg("--descent")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(2026);
+        let c = turbocursa::share::StageCode::descent(seed);
+        println!("the Descent: {}", c.encode());
+        c
+    });
     let mut stage_code: Option<turbocursa::share::StageCode> = word
+        .or(descent)
         .or(showcase)
         .or_else(|| arg("--code").and_then(|c| turbocursa::share::StageCode::decode(&c)));
     if arg("--code").is_some() && stage_code.is_none() {

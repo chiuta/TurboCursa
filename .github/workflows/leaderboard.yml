@@ -1,0 +1,38 @@
+name: leaderboard
+
+# Replays every run file in leaderboard/runs with the game itself. A pull request that adds a run
+# fails if the run does not replay to a finished stage; on main the verified table is committed
+# as LEADERBOARD.md. Nobody's claimed time is trusted: only the replayed one is shown.
+on:
+  push:
+    branches: [main]
+    paths: ['leaderboard/runs/**', 'src/**', '.github/workflows/leaderboard.yml']
+  pull_request:
+    paths: ['leaderboard/runs/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leaderboard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  board:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Replay every run
+        run: |
+          cargo build --release --features native --bin turbo
+          ./target/release/turbo --board leaderboard/runs --out LEADERBOARD.md
+          cat LEADERBOARD.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the table
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "turbocursa-bot"
+          git config user.email "alexio@trom.tf"
+          git add LEADERBOARD.md
+          git diff --cached --quiet || { git commit -m "leaderboard: verified table [skip ci]" && git push; }
