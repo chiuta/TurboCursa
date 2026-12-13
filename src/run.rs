@@ -127,7 +127,7 @@ impl Run {
                 k += 1;
             }
             let n: usize = if k > st { body[st..k].parse().ok()? } else { 1 };
-            if n == 0 || steps.len() + n > MAX_STEPS {
+            if n == 0 || n > MAX_STEPS || steps.len() + n > MAX_STEPS {
                 return None;
             }
             steps.extend(std::iter::repeat_n(v, n));
