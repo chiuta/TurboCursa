@@ -1,6 +1,6 @@
 # Licențe ale dependențelor / Third-party licences
 
-TURBOCURSA is MIT-licensed. The optional features `native` (minifb) and `audio` (cpal) pull in crates; the list below is the superset (direct, transitive, build and dev dependencies, including platform-specific ones that a single build does not use; all features enabled, Cargo.lock of v1.18.0, checked 2026-11-17 with `cargo metadata`). The default web build has no dependencies.
+TURBOCURSA is licensed under Apache-2.0. The optional features `native` (minifb) and `audio` (cpal) pull in crates; the list below is the superset (direct, transitive, build and dev dependencies, including platform-specific ones that a single build does not use; all features enabled, Cargo.lock of v1.18.0, checked 2026-11-17 with `cargo metadata`). The default web build has no dependencies.
 
 Every crate is under a permissive licence. Where a crate offers a choice (`A OR B`), we use it under the permissive option (MIT or Apache-2.0); the one entry that lists LGPL as an alternative is used under MIT/Apache-2.0, not LGPL.
 
