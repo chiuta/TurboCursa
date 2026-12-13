@@ -25,7 +25,7 @@ jobs:
         include:
           - { os: ubuntu-26.04, name: linux-x86_64, target: "", dir: target/release, bin: turbo }
           # older Linux: linked against an older glibc so the binary also starts on older distributions
-          - { os: ubuntu-22.04, name: linux-x86_64-glibc2.35, target: "", dir: target/release, bin: turbo }
+          - { os: ubuntu-26.04, name: linux-x86_64-glibc2.35, target: "", dir: target/release, bin: turbo }
           - { os: ubuntu-26.04, name: linux-x86_64-glibc2.31, target: "", dir: target/release, bin: turbo, container: "rust:1-bullseye", experimental: true }
           - { os: windows-latest, name: windows-x86_64, target: "", dir: target/release, bin: turbo.exe }
           - { os: macos-latest, name: macos-arm64, target: "", dir: target/release, bin: turbo }
