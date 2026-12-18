@@ -126,6 +126,17 @@ Contributing: see CONTRIBUTING.md (clean-room rules; playtest and old-Linux repo
 - The new events and extras were tested with simulated drivers and automated checks only: the sound (music styles, sirens) was not listened to, nothing was tried on a physical gamepad or phone, the balance has not been played by real people, and online leaderboards are not included because they need a server.
 - The twelve showcase stages differ on purpose, but nobody except the author has played them. The comparison with other games rests on public web pages read in November 2026 and on our own tests: we did not play the commercial titles.
 
+## Calitate și securitate / Quality and security
+
+Checked locally on 2026-12-18 with Rust 1.97.0 (stable):
+
+- `cargo fmt --all --check` — passes
+- `cargo clippy --workspace --all-targets -- -D warnings` — passes
+- `cargo test --workspace` — not completed in the time-limited run (build environment overloaded); run it locally before release.
+- `cargo audit` — not run (tool not installed in the build environment); Dependabot watches Cargo and GitHub Actions dependencies weekly.
+
+Report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+
 ## License
 
 Apache-2.0 — Copyright (c) 2026 Alexandru-Ionuț Chiuță (Alexio).
