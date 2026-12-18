@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Sync version stamps from the single source of truth (Cargo.toml, or `version_from`
 in .version-sync.json) into the published page, app.json, CITATION.cff and any
-configured text patterns. Standard library only.
+configured text patterns. It also keeps the SHA-256 hashes in the page's
+Content-Security-Policy `script-src` equal to its inline scripts: the version patterns
+below rewrite text inside an inline <script> (the I18N dictionary), and a stale hash would
+make the browser block that script. Standard library only.
 
   python3 -I scripts/sync-version.py          # rewrite what is out of date
   python3 -I scripts/sync-version.py --check  # exit 1 if anything is out of date (no writes)
 """
-import datetime, glob, json, pathlib, re, sys
+import base64, datetime, glob, hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / ".version-sync.json").read_text(encoding="utf-8"))
@@ -24,6 +27,48 @@ def put(p, text, why):
     if text != read(p):
         pending[p] = text
         notes.append(f"{p.relative_to(ROOT)}: {why}")
+
+
+SCRIPT_RE = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script>", re.I)
+CSP_RE = re.compile(r"<meta[^>]+http-equiv=[\"']Content-Security-Policy[\"'][^>]*>", re.I)
+# types that run (or, for the sandbox type, are copied into sandboxed iframes) and so need a hash
+HASHED_TYPES = {"", "text/javascript", "application/javascript", "module", "text/x-fff-sandbox"}
+
+
+def script_hashes(html):
+    """'sha256-...' sources for every inline script that needs one, in document order, without repeats."""
+    out = []
+    for m in SCRIPT_RE.finditer(html):
+        attrs, body = m.group(1), m.group(2)
+        if re.search(r"\bsrc\s*=", attrs, re.I) or not body.strip():
+            continue
+        t = (re.search(r"\btype\s*=\s*[\"']?([^\"'\s>]*)", attrs, re.I) or (None, ""))[1].lower()
+        if t not in HASHED_TYPES:
+            continue
+        h = "'sha256-" + base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii") + "'"
+        if h not in out:
+            out.append(h)
+    return out
+
+
+def refresh_csp_hashes(html):
+    """Rewrite the hash list of the first CSP meta's script-src (pages without script-src, or with 'unsafe-inline', are left alone)."""
+    mm = CSP_RE.search(html)
+    cm = mm and re.search(r"content=(\"([^\"]*)\"|'([^']*)')", mm.group(0), re.I)
+    if not cm:
+        return html
+    content = cm.group(2) if cm.group(2) is not None else cm.group(3)
+    sm = re.search(r"(^|;\s*)script-src([^;]*)", content)
+    if not sm or "'unsafe-inline'" in sm.group(2):
+        return html
+    kept = re.sub(r"\s*'sha256-[^']+'", "", sm.group(2)).strip()
+    hashes = script_hashes(html)
+    new_dir = "script-src" + (" " + kept if kept else "") + ("".join(" " + h for h in hashes))
+    new_content = content[:sm.start()] + sm.group(1) + new_dir + content[sm.end():]
+    if new_content == content:
+        return html
+    q = cm.group(1)[0]
+    return html.replace(mm.group(0), mm.group(0).replace(cm.group(0), "content=" + q + new_content + q), 1)
 
 
 def source_version():
@@ -107,6 +152,11 @@ if changed_version:
         for f in sorted(glob.glob(str(ROOT / item["file"]))):
             p = pathlib.Path(f)
             put(p, sub_group(read(p), item["regex"], TODAY), f"date {TODAY}")
+
+# 5. CSP script-src hashes follow the inline scripts of the published pages (step 4 edits text inside a <script>)
+for rel in CFG.get("html", ["index.html"]):
+    p = pages / rel
+    put(p, refresh_csp_hashes(read(p)), "CSP script-src hashes")
 
 if CHECK:
     if notes:
