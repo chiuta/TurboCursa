@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Sync version stamps from the single source of truth (Cargo.toml, or `version_from`
 in .version-sync.json) into the published page, app.json, CITATION.cff and any
-configured text patterns. It also keeps the SHA-256 hashes in the page's
-Content-Security-Policy `script-src` equal to its inline scripts: the version patterns
-below rewrite text inside an inline <script> (the I18N dictionary), and a stale hash would
-make the browser block that script. Standard library only.
+configured text patterns. It also keeps the SHA-256 hashes in the Content-Security-Policy
+`script-src` of every published page (docs/index.html and docs/turbocursa.html) equal to its
+inline scripts: the version patterns below rewrite text inside an inline <script> of the
+landing page (the I18N dictionary), and scripts/embed-wasm.py swaps the base64 WebAssembly
+module inside the inline game script of the game page; a stale hash makes the browser block
+that script (the game would not start). Standard library only.
 
-  python3 -I scripts/sync-version.py          # rewrite what is out of date
-  python3 -I scripts/sync-version.py --check  # exit 1 if anything is out of date (no writes)
+  python3 -I scripts/sync-version.py            # rewrite what is out of date
+  python3 -I scripts/sync-version.py --check    # exit 1 if anything is out of date (no writes)
+  python3 -I scripts/sync-version.py --check-csp  # only the script-src hashes (what ./check.sh runs): exit 1 if stale
 """
 import base64, datetime, glob, hashlib, json, pathlib, re, sys
 
@@ -51,10 +54,17 @@ def script_hashes(html):
     return out
 
 
+def outside_scripts(html):
+    """`html` with the text of every <script> element blanked out (same length, so offsets still match):
+    markup searches then cannot hit a string that merely sits inside a script."""
+    return SCRIPT_RE.sub(lambda m: m.group(0)[:m.start(2) - m.start(0)] + " " * len(m.group(2)) + m.group(0)[m.end(2) - m.start(0):], html)
+
+
 def refresh_csp_hashes(html):
     """Rewrite the hash list of the first CSP meta's script-src (pages without script-src, or with 'unsafe-inline', are left alone)."""
-    mm = CSP_RE.search(html)
-    cm = mm and re.search(r"content=(\"([^\"]*)\"|'([^']*)')", mm.group(0), re.I)
+    mm = CSP_RE.search(outside_scripts(html))
+    meta = mm and html[mm.start():mm.end()]
+    cm = meta and re.search(r"content=(\"([^\"]*)\"|'([^']*)')", meta, re.I)
     if not cm:
         return html
     content = cm.group(2) if cm.group(2) is not None else cm.group(3)
@@ -68,7 +78,36 @@ def refresh_csp_hashes(html):
     if new_content == content:
         return html
     q = cm.group(1)[0]
-    return html.replace(mm.group(0), mm.group(0).replace(cm.group(0), "content=" + q + new_content + q), 1)
+    return html[:mm.start()] + meta.replace(cm.group(0), "content=" + q + new_content + q) + html[mm.end():]
+
+
+def csp_protected(html):
+    """True when the page has a CSP script-src that refresh_csp_hashes maintains (no 'unsafe-inline')."""
+    mm = CSP_RE.search(outside_scripts(html))
+    sm = mm and re.search(r"(^|[\"';\s])script-src([^;\"]*)", mm.group(0))
+    return bool(sm) and "'unsafe-inline'" not in sm.group(2)
+
+
+def check_csp_only():
+    """--check-csp: only the script-src hashes of the published pages, for ./check.sh and CI (a pull request that edits an
+    inline script without refreshing its hash would ship a page the browser refuses to run). Returns the exit code."""
+    stale, ok = [], []
+    for rel in CFG.get("html", ["index.html"]):
+        p = ROOT / CFG.get("pages", ".") / rel
+        s = p.read_text(encoding="utf-8")
+        name = str(p.relative_to(ROOT))
+        if not csp_protected(s):
+            print(f"warning: {name} has no hash-based script-src (missing, or it allows 'unsafe-inline')", file=sys.stderr)
+        elif refresh_csp_hashes(s) != s:
+            stale.append(name)
+        else:
+            ok.append(name)
+    if stale:
+        print("CSP script-src hashes do not match the inline scripts of: " + ", ".join(stale))
+        print("  fix: python3 -I scripts/sync-version.py")
+        return 1
+    print("CSP script-src hashes match the inline scripts of: " + (", ".join(ok) or "(no page has a hash-based script-src)"))
+    return 0
 
 
 def source_version():
@@ -92,6 +131,9 @@ def sub_group(text, rx, value, flags=re.M):
     out.append(text[last:])
     return "".join(out)
 
+
+if "--check-csp" in sys.argv:
+    sys.exit(check_csp_only())
 
 new = source_version()
 pages = ROOT / CFG.get("pages", ".")

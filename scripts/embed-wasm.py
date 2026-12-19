@@ -3,6 +3,10 @@
 published game page, so the live game is exactly the released engine.
 
   python3 -I scripts/embed-wasm.py <built turbocursa.html> <docs/turbocursa.html>
+
+The module lives inside the page's inline game script, whose SHA-256 is listed in the page's
+Content-Security-Policy (script-src, no 'unsafe-inline'): run scripts/sync-version.py afterwards
+(the release workflow does) or the browser refuses to run the game script.
 """
 import re, sys
 RX = re.compile(r"AGFzbQ[A-Za-z0-9+/=]{1000,}")
@@ -16,4 +20,4 @@ if new.group(0) == old.group(0):
     print("wasm already identical")
 else:
     open(dst, "w", encoding="utf-8").write(page[:old.start()] + new.group(0) + page[old.end():])
-    print("wasm replaced")
+    print("wasm replaced: now run python3 -I scripts/sync-version.py (the CSP hash of the game script changed)")

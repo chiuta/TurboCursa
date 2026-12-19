@@ -8,6 +8,7 @@ Thanks for helping. TURBOCURSA is a clean-room project: **all code and art must 
 - **Licence.** Contributions are accepted under the Apache-2.0 licence of this repository.
 - **Tests.** Run `./check.sh` (about 9 minutes) before opening a pull request; CI runs the same checks.
 - **Languages.** UI strings exist in 8 languages (en, ro, fr, it, es, pt, de, hu). A new string needs all 8.
+- **Published pages.** `docs/index.html` and `docs/turbocursa.html` carry a strict `script-src` (SHA-256 hashes of their inline scripts, no `'unsafe-inline'`). After editing an inline script in either page, run `python3 -I scripts/sync-version.py` to refresh the hashes; `./check.sh` fails if they are stale.
 - **Dependencies.** Keep the web build dependency-free and the native build small; propose new crates in an issue first. Update `THIRD_PARTY_LICENSES.md` if dependencies change.
 
 ## Where help is most useful
