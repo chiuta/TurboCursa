@@ -143,6 +143,8 @@ jobs:
           if [ "v$cargo_ver" != "$TAG" ]; then echo "main is at $cargo_ver, release is $TAG: pages left alone"; exit 0; fi
           python3 -I scripts/embed-wasm.py web-dist/turbocursa.html docs/turbocursa.html
           python3 -I scripts/sync-version.py
+          # the new wasm changed the inline game script: its CSP hash must follow, or the live game would not start
+          python3 -I scripts/sync-version.py --check
       - name: Commit and push if anything changed
         run: |
           git add -A docs web
