@@ -1,5 +1,6 @@
 {
   "pages": "docs",
+  "template": "web/index.template.html",
   "html": [
     "index.html",
     "turbocursa.html"

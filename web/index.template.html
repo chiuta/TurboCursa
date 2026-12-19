@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="application-version" content="__VERSION__">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'">
+<!-- script-src: no 'unsafe-inline'. The SHA-256 of the inline script is added by ./build_web.sh on the FINAL page (the wasm is inside that script), see scripts/sync-version.py --page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1230'/%3E%3Cpath d='M13 6h6l8 22H5z' fill='%23444b63'/%3E%3Cpath d='M14.6 6h2.8l.6 22h-4z' fill='%23ffb81c'/%3E%3Cpath d='M13 6l-8 22h2.5L13.6 6z' fill='%23e23b2e'/%3E%3C/svg%3E">
 <title>TURBOCURSA</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0b12;color:#fff;font:14px system-ui,sans-serif;touch-action:none;user-select:none}

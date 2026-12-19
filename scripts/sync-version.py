@@ -11,6 +11,13 @@ that script (the game would not start). Standard library only.
   python3 -I scripts/sync-version.py            # rewrite what is out of date
   python3 -I scripts/sync-version.py --check    # exit 1 if anything is out of date (no writes)
   python3 -I scripts/sync-version.py --check-csp  # only the script-src hashes (what ./check.sh runs): exit 1 if stale
+
+The release asset (dist/turbocursa.html, made by ./build_web.sh) is the template web/index.template.html with the
+WebAssembly module inlined, so the SHA-256 of its inline script exists only once the page is final:
+
+  python3 -I scripts/sync-version.py --page dist/turbocursa.html            # write the hashes into that page's CSP (build_web.sh)
+  python3 -I scripts/sync-version.py --page dist/turbocursa.html --check    # no write: exit 1 unless the policy is strict and current
+  python3 -I scripts/sync-version.py --check-template   # the template + a stand-in module through that same step (what ./check.sh runs)
 """
 import base64, datetime, glob, hashlib, json, pathlib, re, sys
 
@@ -110,6 +117,62 @@ def check_csp_only():
     return 0
 
 
+def page_problems(html):
+    """Why the CSP of a BUILT page (the release asset) is not a strict, current one; [] when it is. Stricter than the
+    published pages above, which only warn: for a built page a policy that still allows 'unsafe-inline' is the very thing to catch."""
+    if not CSP_RE.search(outside_scripts(html)):
+        return ["no Content-Security-Policy <meta>"]
+    if not csp_protected(html):
+        return ["script-src is missing or allows 'unsafe-inline' (the template must carry neither: this step only adds hashes)"]
+    if not script_hashes(html):
+        return ["no inline script found, so nothing to hash (wrong file?)"]
+    if refresh_csp_hashes(html) != html:
+        return ["the script-src hashes are not the SHA-256 of the page's inline scripts (run without --check to rewrite them)"]
+    return []
+
+
+def page_mode(arg):
+    """--page FILE: write (or with --check only verify) the script-src hashes of a built page. Returns the exit code."""
+    p = pathlib.Path(arg)
+    s = p.read_text(encoding="utf-8")
+    did = "current"
+    if not CHECK:
+        if not csp_protected(s):
+            print(f"{p}: script-src is missing or allows 'unsafe-inline': fix the template, the hashes would not make it strict", file=sys.stderr)
+            return 1
+        t = refresh_csp_hashes(s)
+        if t != s:
+            p.write_text(t, encoding="utf-8")
+            did = "written"
+        s = t
+    bad = page_problems(s)
+    if bad:
+        print(f"{p}: CSP is not strict and current:\n  " + "\n  ".join(bad), file=sys.stderr)
+        return 1
+    print(f"{p}: CSP script-src = {len(script_hashes(s))} SHA-256 hash(es) of the inline script(s), no 'unsafe-inline' ({did})")
+    return 0
+
+
+def check_template():
+    """--check-template: put a stand-in WebAssembly module into the template and run it through the build's hash step, so a template
+    edit that would break the release build (its policy allows 'unsafe-inline' again, its CSP meta is gone) fails ./check.sh instead of
+    the tag. The real module only changes the text of the script, never whether the step works."""
+    rel = CFG.get("template")
+    if not rel:
+        print("no `template` in .version-sync.json: nothing to check")
+        return 0
+    s = (ROOT / rel).read_text(encoding="utf-8").replace("__WASM_B64__", "AGFzbQEAAAA" + "A" * 1200).replace("__VERSION__", "0.0.0")
+    if not csp_protected(s):
+        print(f"{rel}: script-src is missing or allows 'unsafe-inline': the build only adds hashes, so the release asset would not be strict", file=sys.stderr)
+        return 1
+    bad = page_problems(refresh_csp_hashes(s))
+    if bad:
+        print(f"{rel}: the hash step does not give a strict, current policy:\n  " + "\n  ".join(bad), file=sys.stderr)
+        return 1
+    print(f"{rel}: with a module inlined, the hash step gives a strict script-src ({len(script_hashes(s))} hash(es), no 'unsafe-inline')")
+    return 0
+
+
 def source_version():
     vf = CFG.get("version_from")
     if vf:
@@ -134,6 +197,13 @@ def sub_group(text, rx, value, flags=re.M):
 
 if "--check-csp" in sys.argv:
     sys.exit(check_csp_only())
+if "--check-template" in sys.argv:
+    sys.exit(check_template())
+if "--page" in sys.argv:
+    i = sys.argv.index("--page")
+    if i + 1 >= len(sys.argv):
+        sys.exit("sync-version: --page needs a file")
+    sys.exit(page_mode(sys.argv[i + 1]))
 
 new = source_version()
 pages = ROOT / CFG.get("pages", ".")
