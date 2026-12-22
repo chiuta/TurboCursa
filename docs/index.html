@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-HCzt/jCBXELb/HdvTudfZ0FnTwUYxRlfhJyx03/+A8U=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-jbKWqIpQp2eTNtovl54tI1IB1HZOZSr5LNlCG4UBmP0=' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-EaxoedXBUNCYs6vPPyh7SDOc8LqcW74OUv9/yfYccJY=' 'sha256-JMQqazlcjhqWj2/sQHen4IXbgrY7bNPUpqXQizKUD9o='; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-HCzt/jCBXELb/HdvTudfZ0FnTwUYxRlfhJyx03/+A8U=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-jbKWqIpQp2eTNtovl54tI1IB1HZOZSr5LNlCG4UBmP0=' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo=' 'sha256-SVYlvYVZ4TQRPYJ3D+w9mfSQLDQfEI1MjhS6oHHFo9M=' 'sha256-QlJ9ROXmEqX7f7uS/9wMgq4uzN/O7geFn0VTa1qFLZU='; upgrade-insecure-requests">
 <!--fff:kit:start v=1 modules=core,store,view,a11y,share-->
 <meta name="fff-app" content="turbocursa">
 <meta name="fff-modules" content="core,store,view,a11y,share">
@@ -3316,17 +3316,21 @@ if(reduce.addEventListener)reduce.addEventListener('change',function(){if(reduce
   window.addEventListener('appinstalled',function(){dip=null;btn.hidden=true});
   btn.addEventListener('click',function(e){e.preventDefault();if(!dip)return;dip.prompt();dip.userChoice.then(function(){dip=null;btn.hidden=true}).catch(function(){})});
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
-  // direct links only if the release exists
-  try{fetch('https://api.github.com/repos/chiuta/TurboCursa/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(function(r){
+  // direct links only if the release exists; api.github.com is contacted only when a download link is clicked, not on page load
+  var checked=false;
+  function check(){return fetch('https://api.github.com/repos/chiuta/TurboCursa/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(function(r){
     if(r.status===404){pend()}else if(r.ok){return r.json().then(function(j){var names=(j.assets||[]).map(function(a){return a.name});var rv=document.getElementById('relver');if(rv)rv.textContent=(j.tag_name||'')+(j.published_at?' ('+j.published_at.slice(0,10)+')':'');
       document.querySelectorAll('[data-asset]').forEach(function(a){if(names.indexOf(a.dataset.asset)<0)a.classList.add('pend')});
-      if(names.length===0)pend()})}}).catch(function(){})}catch(e){}
+      if(names.length===0)pend()})}})}
+  document.querySelectorAll('[data-asset]').forEach(function(a){a.addEventListener('click',function(ev){
+    if(checked||!window.fetch||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;ev.preventDefault();checked=true;
+    var go=function(){if(!a.classList.contains('pend'))location.href=a.href};check().then(go,go)})});
   function pend(){document.querySelectorAll('[data-asset]').forEach(function(a){a.classList.add('pend');a.href='https://github.com/chiuta/TurboCursa/releases'});var rv=document.getElementById('relver');if(rv)rv.textContent='-';document.getElementById('relnote').hidden=false}
   // me tag text follows the language
   var tagsOf=function(l){var t=I18N[l||document.documentElement.lang]||I18N.en;document.querySelectorAll('#bgrid .dlc .tag').forEach(function(x){var on=x.parentNode.parentNode.classList.contains('me');x.hidden=!on;x.textContent=t.b_me})};
   window.__tcTags=tagsOf;tagsOf();
 })();
 </script>
-<script>document.querySelectorAll(".vchap button").forEach(function(b){b.addEventListener("click",function(){var v=document.getElementById("wt");v.currentTime=+b.dataset.t;v.play().catch(function(){})})})</script>
+<script>document.querySelectorAll(".vchap button[data-t]").forEach(function(b){b.addEventListener("click",function(){var v=document.getElementById("wt");v.currentTime=+b.dataset.t;v.play().catch(function(){})})})</script>
 </body>
 </html>
