@@ -97,7 +97,7 @@ namespace TurboCursa
             Sky.SetVector("_SunDir", new Vector4(0.25f, Mathf.Lerp(0.09f, 0.45f, n), 1f, 0));
             // lamps and windows light up after dusk
             foreach (var m in new[] { Mat(0xffd27a, 0.5f, 0, 1f) })
-                m.SetColor("_Emission", Hex(0xffd27a).linear * Mathf.Lerp(0.4f, 5f, n));
+                m.SetColor("_Emission", Hex(0xffd27a).linear * Mathf.Lerp(0.25f, 2.2f, n));
         }
 
         public static Camera NewCamera(Transform parent, Rect rect)
@@ -137,7 +137,7 @@ namespace TurboCursa
                 Shape(PrimitiveType.Capsule, body, new Vector3(s * 1.5f, 1.18f, 0.25f), new Vector3(0.11f, 0.3f, 0.11f), Mat(jacket), new Vector3(70, 0, 0));
             }
             Box(body, 0, 1.18f, -0.42f, 0.55f, 0.5f, 0.34f, Mat(0xe8682c, 0.4f));
-            Box(body, 0, 1.18f, -0.6f, 0.4f, 0.06f, 0.02f, Mat(0xfff1c9, 0.5f, 0, 2f));
+            Box(body, 0, 1.18f, -0.6f, 0.4f, 0.06f, 0.02f, Mat(0xfff1c9, 0.5f, 0, 0.5f));
             return root;
         }
 
@@ -154,8 +154,8 @@ namespace TurboCursa
             foreach (float s in new[] { -0.7f, 0.7f })
             {
                 Box(root, s, 0.78f, -1.95f, 0.08f, 0.36f, 0.1f, p);
-                Box(root, s, 0.55f, -2.11f, 0.45f, 0.13f, 0.04f, Mat(0xff1a1a, 0.6f, 0, 4f));
-                Box(root, s, 0.55f, 2.11f, 0.45f, 0.13f, 0.04f, Mat(0xfff4d0, 0.6f, 0, 5f));
+                Box(root, s, 0.55f, -2.11f, 0.45f, 0.13f, 0.04f, Mat(0xff1a1a, 0.6f, 0, 1.8f));
+                Box(root, s, 0.55f, 2.11f, 0.45f, 0.13f, 0.04f, Mat(0xfff4d0, 0.6f, 0, 2.5f));
             }
             foreach (float x in new[] { -1.0f, 1.0f })
                 foreach (float z in new[] { -1.35f, 1.35f })

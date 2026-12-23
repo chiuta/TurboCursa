@@ -56,6 +56,8 @@ namespace TurboCursa
             if (mode == RaceMode.Versus) ghost = Gfx.Car(root, paint == 0xd7263d ? 0x1fa6a0 : 0xd7263d);
             int[] paints = { 0x1fa6a0, 0x7b5cd6, 0xffc83d, 0x2f7fb8, 0xf2f2f2, 0x2a2f3a, 0xe8682c, 0x3fa34d, 0xc73a8a, 0x8fa0b8, 0x6a3ad0 };
             Game.Start();
+            // side by side on the grid, not inside each other
+            if (mode == RaceMode.Versus) Game.X = paint == 0xd7263d ? -0.45f : 0.45f;
             for (int i = 0; i < Game.Others.Count; i++) cars.Add(Gfx.Car(root, Game.Others[i] == Game.Thief ? 0x101014 : paints[i % paints.Length]));
 
             int n = 0;

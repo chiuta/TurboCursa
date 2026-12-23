@@ -31,7 +31,7 @@ Shader "TC/Sky"
                 float3 night = lerp(float3(0.05, 0.08, 0.18), float3(0.005, 0.008, 0.03), pow(h, 0.5));
                 float3 col = lerp(dusk, night, _Night);
                 float s = max(0, dot(d, normalize(_SunDir.xyz)));
-                col += (pow(s, 900) * 14 + pow(s, 20) * 0.6) * lerp(float3(1, 0.6, 0.3), float3(0.35, 0.4, 0.55), _Night);
+                col += (pow(s, 900) * 5 + pow(s, 20) * 0.22) * lerp(float3(1, 0.6, 0.3), float3(0.35, 0.4, 0.55), _Night);
                 float2 uv = d.xz / (d.y + 0.12);
                 float c = noise(uv * 1.6 + _Time.y * 0.01) * 0.6 + noise(uv * 4.3) * 0.3 + noise(uv * 11) * 0.1;
                 c = smoothstep(0.55, 0.85, c) * saturate(d.y * 8);

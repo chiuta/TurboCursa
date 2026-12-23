@@ -90,7 +90,7 @@ namespace TurboCursa
                     for (int i = 0; i < 3; i++) Gfx.Box(g, 0, 0.32f + i * 0.2f, -0.5f + i * 0.6f, 1.4f, 0.1f, 0.14f, Gfx.Mat(0x40e0a0, 0.5f, 0, 2.5f));
                     break;
                 case Kind.Shell:
-                    var s = Gfx.Ball(g, 0, 0.8f, 0, 0.5f, Gfx.Mat(0xffc9a0, 0.85f, 0.3f, 1.6f));
+                    var s = Gfx.Ball(g, 0, 0.8f, 0, 0.5f, Gfx.Mat(0xffa070, 0.85f, 0.3f, 0.8f));
                     s.localScale = new Vector3(0.5f, 0.42f, 0.16f);
                     break;
                 default:

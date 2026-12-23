@@ -64,7 +64,7 @@ namespace TurboCursa
             var a = Game.Players[0];
             var b = Game.Players[1];
             float spread = Mathf.Clamp(Mathf.Abs(a.X - b.X), 0, 24);
-            var want = new Vector3((a.X + b.X) / 2 + 2f, Mathf.Max(a.Y, b.Y, -4f) + 4f, -15f - spread * 0.7f);
+            var want = new Vector3((a.X + b.X) / 2 + 2f, Mathf.Max(a.Y, b.Y, -4f) + 3f, -10.5f - spread * 0.75f);
             Cam.transform.localPosition = Vector3.Lerp(Cam.transform.localPosition, want, 1 - Mathf.Exp(-5 * dt));
             Cam.transform.localRotation = Quaternion.Euler(10, 0, 0);
         }
