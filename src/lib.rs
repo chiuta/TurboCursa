@@ -21,6 +21,7 @@ pub mod daily;
 pub mod design;
 pub mod ear;
 pub mod env;
+pub mod faleza;
 pub mod font;
 pub mod fractal;
 pub mod fx;

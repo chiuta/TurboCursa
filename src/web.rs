@@ -15,6 +15,7 @@ enum Mode {
     Career(Box<CareerApp>),
     Pick(Box<crate::pick::PickApp>),
     Rally(Box<crate::rally::RallyApp>),
+    Faleza(Box<crate::faleza::Faleza>),
     Design(Box<crate::design::DesignApp>),
 }
 
@@ -966,7 +967,8 @@ fn build(seed: u64, mode: u32) -> Mode {
         }
     }
     match mode {
-        13.. => Mode::Design(Box::new(crate::design::DesignApp::new(
+        14.. => Mode::Faleza(Box::new(crate::faleza::Faleza::new(seed, None))),
+        13 => Mode::Design(Box::new(crate::design::DesignApp::new(
             *STAGE
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
@@ -1025,7 +1027,7 @@ pub extern "C" fn init(seed: u32, mode: u32) {
         .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(App {
         mode: if let Some(d) = &demo {
             Mode::Single(Box::new(d.current()))
-        } else if PICK.load(Ordering::Relaxed) == 1 && mode != 11 && mode != 13 {
+        } else if PICK.load(Ordering::Relaxed) == 1 && mode != 11 && mode < 13 {
             pick_screen(seed, 0.0)
         } else {
             build(seed, mode)
@@ -1231,6 +1233,21 @@ pub extern "C" fn frame(dt: f32) -> *const u8 {
             render::render(g, &mut a.fb);
             a.aparams = g.audio_params();
         }
+        Mode::Faleza(f) => {
+            f.update(dt, &inp[0], a.restart);
+            f.render(&mut a.fb);
+            let running = f.screen == crate::faleza::Screen::Run;
+            a.aparams = AudioParams {
+                speed: if running { f.speed() / 40.0 } else { 0.0 },
+                playing: running,
+                biome: 2,
+                daylight: 0.4,
+                ..AudioParams::default()
+            };
+            if running {
+                a.session += dt.clamp(0.0, 0.1);
+            }
+        }
         Mode::Design(d) => {
             d.update(dt, &inp[0], a.restart, a.back);
             d.render(&mut a.fb);
@@ -1362,10 +1379,13 @@ pub extern "C" fn state_code() -> u32 {
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let a = guard.as_ref().expect("init first");
     let s = match &a.mode {
+        Mode::Faleza(f) if f.screen == crate::faleza::Screen::Over => State::Finished,
         Mode::Single(g) => g.state,
         Mode::Versus(v) => v.p[0].state,
         Mode::Multi(m) => m.p[0].state,
-        Mode::Career(_) | Mode::Pick(_) | Mode::Rally(_) | Mode::Design(_) => State::Playing,
+        Mode::Career(_) | Mode::Pick(_) | Mode::Rally(_) | Mode::Design(_) | Mode::Faleza(_) => {
+            State::Playing
+        }
     };
     match s {
         State::Playing => 0,
@@ -1395,6 +1415,7 @@ pub extern "C" fn score() -> u32 {
         Mode::Career(c) => c.score(),
         Mode::Pick(_) | Mode::Design(_) => 0,
         Mode::Rally(r) => r.score(),
+        Mode::Faleza(f) => f.score(),
     }
 }
 
@@ -1418,6 +1439,9 @@ pub extern "C" fn career_load(n: u32) -> u32 {
     let a = guard.as_mut().expect("init first");
     let n = (n as usize).min(a.save_buf.len());
     let txt = String::from_utf8_lossy(&a.save_buf[..n]).to_string();
+    if let Mode::Faleza(f) = &mut a.mode {
+        return u32::from(f.load(&txt));
+    }
     if let Mode::Career(_) = a.mode {
         if crate::career::Career::from_save(&txt).is_some() {
             a.mode = Mode::Career(Box::new(CareerApp::new(a.seed, Some(&txt))));
@@ -1437,6 +1461,7 @@ pub extern "C" fn career_save() -> u32 {
     let a = guard.as_mut().expect("init first");
     let txt = match &mut a.mode {
         Mode::Career(c) => c.take_save(),
+        Mode::Faleza(f) => f.take_save(),
         _ => None,
     };
     match txt {
@@ -1456,6 +1481,13 @@ pub extern "C" fn pause_ctl(cmd: u32) -> u32 {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     if let Some(a) = guard.as_mut() {
+        if let Mode::Faleza(f) = &mut a.mode {
+            let paused = f.screen == crate::faleza::Screen::Paused;
+            if cmd == 0 || (cmd == 1 && !paused) {
+                f.toggle_pause();
+            }
+            return u32::from(f.screen == crate::faleza::Screen::Paused);
+        }
         if let Mode::Single(g) = &mut a.mode {
             match cmd {
                 0 => g.toggle_pause(),

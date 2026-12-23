@@ -31,6 +31,7 @@ Nineteen generated landscapes: forest, desert, dusk, colossal world-trees whose 
 - **Reversal** — Steering flips to its mirror image for six seconds out of every fourteen.
 - **Blackout** — Darkness: only the headlight cone is visible, the landscape is a rumour.
 - **Zen** — No clock, no traffic, no crashes: just drive through endless landscapes.
+- **Faleza** — Endless courier run at sunset (`--faleza`, `?mode=faleza`): ← → change lane, ↑ jump, ↓ duck; shells, missions, outfits.
 - **Vs CPU** — Race a computer-driven rival on the same stage, split screen.
 - **2 Players** — Two humans, one stage, split screen: first to the finish wins.
 
