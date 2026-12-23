@@ -16,4 +16,32 @@ fn main() {
         f.update(1.0 / 60.0, &Input::default(), false);
     }
     shot(&f, &mut fb, "faleza_run.png");
+    // a busier moment, further on and at night
+    f.start();
+    f.dist = 900.0;
+    f.things.clear();
+    use turbocursa::faleza::{Kind, Thing};
+    let d = f.dist;
+    for (z, lane, kind) in [
+        (9.0, -1, Kind::Van),
+        (13.0, 0, Kind::Line),
+        (7.0, 1, Kind::Barrier),
+        (4.0, 0, Kind::Shell),
+        (6.0, 0, Kind::Shell),
+        (22.0, 1, Kind::Ramp),
+        (18.0, -1, Kind::Magnet),
+    ] {
+        f.things.push(Thing {
+            z: d + z,
+            lane,
+            kind,
+        });
+    }
+    f.shield = true;
+    shot(&f, &mut fb, "faleza_night.png");
+    let t = std::time::Instant::now();
+    for _ in 0..100 {
+        f.render(&mut fb);
+    }
+    println!("frame {:.1} ms", t.elapsed().as_secs_f64() * 10.0);
 }

@@ -348,7 +348,7 @@ pub fn item_banner_in(l: Lang, key: &str) -> Option<&'static str> {
 }
 
 /// Banners for obstacles and bonuses: en, ro, fr, it, es, pt, de, hu.
-const ITEM_BANNERS: [(&str, [&str; 8]); 103] = [
+const ITEM_BANNERS: [(&str, [&str; 8]); 104] = [
     (
         "ENTER CODE",
         [
@@ -831,6 +831,19 @@ const ITEM_BANNERS: [(&str, [&str; 8]); 103] = [
             "FUGIU!",
             "ENTKOMMEN!",
             "ELMENEKÜLT!",
+        ],
+    ),
+    (
+        "CLOSE",
+        [
+            "CLOSE",
+            "LA MUSTAȚĂ",
+            "DE JUSTESSE",
+            "A PELO",
+            "POR POCO",
+            "POR UM TRIZ",
+            "KNAPP",
+            "HAJSZÁL",
         ],
     ),
     (

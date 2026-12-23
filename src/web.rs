@@ -16,6 +16,7 @@ enum Mode {
     Pick(Box<crate::pick::PickApp>),
     Rally(Box<crate::rally::RallyApp>),
     Faleza(Box<crate::faleza::Faleza>),
+    Duel(Box<crate::faleza::Duel>),
     Design(Box<crate::design::DesignApp>),
 }
 
@@ -967,7 +968,8 @@ fn build(seed: u64, mode: u32) -> Mode {
         }
     }
     match mode {
-        14.. => Mode::Faleza(Box::new(crate::faleza::Faleza::new(seed, None))),
+        15.. => Mode::Duel(Box::new(crate::faleza::Duel::new(seed))),
+        14 => Mode::Faleza(Box::new(crate::faleza::Faleza::new(seed, None))),
         13 => Mode::Design(Box::new(crate::design::DesignApp::new(
             *STAGE
                 .lock()
@@ -1248,6 +1250,21 @@ pub extern "C" fn frame(dt: f32) -> *const u8 {
                 a.session += dt.clamp(0.0, 0.1);
             }
         }
+        Mode::Duel(d) => {
+            d.update(dt, &inp, a.restart);
+            d.render(&mut a.fb);
+            a.aparams = AudioParams {
+                speed: if d.running() {
+                    d.p[0].speed() / 40.0
+                } else {
+                    0.0
+                },
+                playing: d.running(),
+                biome: 2,
+                daylight: 0.4,
+                ..AudioParams::default()
+            };
+        }
         Mode::Design(d) => {
             d.update(dt, &inp[0], a.restart, a.back);
             d.render(&mut a.fb);
@@ -1383,9 +1400,12 @@ pub extern "C" fn state_code() -> u32 {
         Mode::Single(g) => g.state,
         Mode::Versus(v) => v.p[0].state,
         Mode::Multi(m) => m.p[0].state,
-        Mode::Career(_) | Mode::Pick(_) | Mode::Rally(_) | Mode::Design(_) | Mode::Faleza(_) => {
-            State::Playing
-        }
+        Mode::Career(_)
+        | Mode::Pick(_)
+        | Mode::Rally(_)
+        | Mode::Design(_)
+        | Mode::Faleza(_)
+        | Mode::Duel(_) => State::Playing,
     };
     match s {
         State::Playing => 0,
@@ -1416,6 +1436,7 @@ pub extern "C" fn score() -> u32 {
         Mode::Pick(_) | Mode::Design(_) => 0,
         Mode::Rally(r) => r.score(),
         Mode::Faleza(f) => f.score(),
+        Mode::Duel(d) => d.p[0].score().max(d.p[1].score()),
     }
 }
 
@@ -1481,6 +1502,12 @@ pub extern "C" fn pause_ctl(cmd: u32) -> u32 {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     if let Some(a) = guard.as_mut() {
+        if let Mode::Duel(d) = &mut a.mode {
+            if cmd == 0 || (cmd == 1 && !d.paused()) {
+                d.toggle_pause();
+            }
+            return u32::from(d.paused());
+        }
         if let Mode::Faleza(f) = &mut a.mode {
             let paused = f.screen == crate::faleza::Screen::Paused;
             if cmd == 0 || (cmd == 1 && !paused) {

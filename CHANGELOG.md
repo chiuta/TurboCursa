@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- Faleza: magnet, shield and double-points pick-ups, a sunset - night - dawn cycle, a saved top 5 and a two-player duel (`--duel`, `?mode=duel`).
+- Faleza: redrawn scene (2x supersampling, perspective houses, soft shadows, glows, moving water, bloom and vignette).
+- Rush Hour: grazing overtakes; every third one refills a turbo charge.
 - **Faleza** (`src/faleza.rs`; `--faleza`, web `?mode=faleza`): an endless courier run at sunset in three lanes, with jump, duck, ramps, shells to collect, a score multiplier, rounds of three missions, four unlockable outfits, tips, pause and a saved record. Original names, art and layouts.
 
 ## 1.22.1

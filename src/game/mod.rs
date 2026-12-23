@@ -566,6 +566,8 @@ pub struct Game {
     /// level crossings with trains
     pub crossings: Vec<Crossing>,
     pub close_calls: u32,
+    /// Rush Hour: overtakes with almost no gap
+    pub grazes: u32,
     pub cops: Vec<Cop>,
     /// 0..1: at 1 the police disqualify you
     pub bust: f32,
@@ -1069,6 +1071,7 @@ impl Game {
             setup: crate::env::Setup::Balanced,
             crossings,
             close_calls: 0,
+            grazes: 0,
             cops: Vec::new(),
             bust: 0.0,
             next_cop: cop_params(1).0,
@@ -2043,6 +2046,15 @@ impl Game {
                 }
                 if self.mode == Mode::Rush {
                     self.time += 0.8;
+                    let gap = (self.x - car.x).abs() - kind_half(car.kind) - 0.13 * self.car.width;
+                    if (0.0..0.12).contains(&gap) {
+                        self.grazes += 1;
+                        if self.grazes.is_multiple_of(3) {
+                            self.turbo = self.turbo.saturating_add(1).min(5);
+                        }
+                        self.banner = "CLOSE";
+                        self.banner_t = 0.8;
+                    }
                 }
             }
             car.prev_dz = dz;

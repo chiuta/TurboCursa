@@ -1,5 +1,5 @@
 //! Native window front-end (TURBOCURSA 1.18.0).
-//!   cargo run --release --features native --bin turbo [-- --versus | --cpu | --career | --demo | --mode NAME | --car RO] [--class sports|city|truck|bus|moped|...] [--level easy|normal|hard|expert|insane] [--weather clear|rain|storm|fog|snow|blizzard|sandstorm|hail|glaze|heatwave|ash|auto] [--surface asphalt|icelake|saltflat|lava|dunes|bog|auto] [--time auto|dawn|day|dusk|night] [--tyre auto|road|rain|snow|offroad] [--setup balanced|sprint|downforce|economy] [--rank N] [--colorblind protan|deutan|tritan|contrast] [--assist 0-3] [--slow 40-100] [--large] [--faleza] [--rally] [--champ TCC1-...|7|10|15] [--tour] [--ghost FILE|TG1;...] [--ghost-export SEED] [--pack 8-16 [--inverted] [--qualify]] [--players 3|4 [--humans N]] [--garage] [--buy 0-3] [--weekly] [--music 0-3] [--mph] [--keys 0-3] [--secret CODE] [--daily] [--design] [--code TCS1-...] [--seed N] [--lang xx]
+//!   cargo run --release --features native --bin turbo [-- --versus | --cpu | --career | --demo | --mode NAME | --car RO] [--class sports|city|truck|bus|moped|...] [--level easy|normal|hard|expert|insane] [--weather clear|rain|storm|fog|snow|blizzard|sandstorm|hail|glaze|heatwave|ash|auto] [--surface asphalt|icelake|saltflat|lava|dunes|bog|auto] [--time auto|dawn|day|dusk|night] [--tyre auto|road|rain|snow|offroad] [--setup balanced|sprint|downforce|economy] [--rank N] [--colorblind protan|deutan|tritan|contrast] [--assist 0-3] [--slow 40-100] [--large] [--faleza] [--duel] [--rally] [--champ TCC1-...|7|10|15] [--tour] [--ghost FILE|TG1;...] [--ghost-export SEED] [--pack 8-16 [--inverted] [--qualify]] [--players 3|4 [--humans N]] [--garage] [--buy 0-3] [--weekly] [--music 0-3] [--mph] [--keys 0-3] [--secret CODE] [--daily] [--design] [--code TCS1-...] [--seed N] [--lang xx]
 //!   modes: campaign timetrial endless rush collector slalom mirror blackout zen (or 0-8)
 //! Photo mode: P on/off (arrows move the camera, Up/Down scrub, Space+Up/Down height), H shows the HUD, C saves a PNG.
 //! Ghost: the best finished run of a stage is saved (~/.turbocursa_ghost_<mode>_<seed>) and raced next time.
@@ -174,6 +174,7 @@ enum Mode {
     Rally(Box<turbocursa::rally::RallyApp>),
     Design(Box<turbocursa::design::DesignApp>),
     Faleza(Box<turbocursa::faleza::Faleza>),
+    Duel(Box<turbocursa::faleza::Duel>),
 }
 
 const KNOWN_FLAGS: &[&str] = &[
@@ -190,6 +191,7 @@ const KNOWN_FLAGS: &[&str] = &[
     "--record",
     "--echo",
     "--faleza",
+    "--duel",
     "--verify",
     "--board",
     "--letter",
@@ -1067,7 +1069,9 @@ fn main() {
     let mut rec_acc = 0.0f32;
     let faleza = args.iter().any(|a| a == "--faleza");
     let faleza_path = save_path.with_file_name(".turbocursa_faleza");
-    let mut mode = if faleza {
+    let mut mode = if args.iter().any(|a| a == "--duel") {
+        Mode::Duel(Box::new(turbocursa::faleza::Duel::new(seed)))
+    } else if faleza {
         let saved = read_small(&faleza_path).ok();
         Mode::Faleza(Box::new(turbocursa::faleza::Faleza::new(
             seed,
@@ -1107,6 +1111,13 @@ fn main() {
             let lost_focus = was_focused && !focused && g.state == State::Playing && !g.paused;
             if lost_focus || (esc && (g.state == State::Playing || g.paused)) {
                 g.toggle_pause();
+            } else if esc {
+                break;
+            }
+        } else if let Mode::Duel(d) = &mut mode {
+            let lost = was_focused && !focused && d.running();
+            if lost || (esc && (d.running() || d.paused())) {
+                d.toggle_pause();
             } else if esc {
                 break;
             }
@@ -1270,6 +1281,21 @@ fn main() {
                 #[cfg(feature = "audio")]
                 if let Some(a) = &audio {
                     a.set(r.audio_params());
+                }
+            }
+            Mode::Duel(d) => {
+                d.update(dt, &[p1, p2], enter);
+                d.render(&mut fb);
+                #[cfg(feature = "audio")]
+                if let Some(a) = &audio {
+                    let running = d.running();
+                    a.set(turbocursa::audio::AudioParams {
+                        speed: if running { d.p[0].speed() / 40.0 } else { 0.0 },
+                        playing: running,
+                        biome: 2,
+                        daylight: 0.4,
+                        ..Default::default()
+                    });
                 }
             }
             Mode::Faleza(f) => {
