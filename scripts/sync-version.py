@@ -6,11 +6,13 @@ configured text patterns. It also keeps the SHA-256 hashes in the Content-Securi
 inline scripts: the version patterns below rewrite text inside an inline <script> of the
 landing page (the I18N dictionary), and scripts/embed-wasm.py swaps the base64 WebAssembly
 module inside the inline game script of the game page; a stale hash makes the browser block
-that script (the game would not start). Standard library only.
+that script (the game would not start). Finally it writes into docs/sw.js the build key (the ".u<8 hex>" suffix of the cache name =
+SHA-256 of the published pages), so that ANY republication changes sw.js and the open pages offer "Update". Standard library only.
 
   python3 -I scripts/sync-version.py            # rewrite what is out of date
   python3 -I scripts/sync-version.py --check    # exit 1 if anything is out of date (no writes)
-  python3 -I scripts/sync-version.py --check-csp  # only the script-src hashes (what ./check.sh runs): exit 1 if stale
+  python3 -I scripts/sync-version.py --check-csp  # only the script-src hashes and the sw.js build key (what ./check.sh runs): exit 1 if stale
+  python3 -I scripts/sync-version.py --stamp dist/sw.js dist/turbocursa.html   # build key of a built page into its worker (build_web.sh)
 
 The release asset (dist/turbocursa.html, made by ./build_web.sh) is the template web/index.template.html with the
 WebAssembly module inlined, so the SHA-256 of its inline script exists only once the page is final:
@@ -43,6 +45,16 @@ SCRIPT_RE = re.compile(r"<script\b([^>]*)>([\s\S]*?)</script>", re.I)
 CSP_RE = re.compile(r"<meta[^>]+http-equiv=[\"']Content-Security-Policy[\"'][^>]*>", re.I)
 # types that run (or, for the sandbox type, are copied into sandboxed iframes) and so need a hash
 HASHED_TYPES = {"", "text/javascript", "application/javascript", "module", "text/x-fff-sandbox"}
+# the build key at the end of the cache name in sw.js
+SW_KEY_RE = re.compile(r'^(const CACHE = "[^"]*?)\.u[0-9a-f]*(";)', re.M)
+
+
+def stamp_key(sw_text, page_texts):
+    """`sw_text` with ".u<8 hex of SHA-256 of the pages>" at the end of its cache name."""
+    if not SW_KEY_RE.search(sw_text):
+        sys.exit('sync-version: sw.js has no `const CACHE = "….u…";` line')
+    key = hashlib.sha256("\0".join(page_texts).encode("utf-8")).hexdigest()[:8]
+    return SW_KEY_RE.sub(lambda m: m.group(1) + ".u" + key + m.group(2), sw_text, count=1)
 
 
 def script_hashes(html):
@@ -109,11 +121,18 @@ def check_csp_only():
             stale.append(name)
         else:
             ok.append(name)
+    pages = ROOT / CFG.get("pages", ".")
+    sw = (pages / "sw.js").read_text(encoding="utf-8")
+    old_key = stamp_key(sw, [(pages / rel).read_text(encoding="utf-8") for rel in CFG.get("html", ["index.html"])]) != sw
     if stale:
         print("CSP script-src hashes do not match the inline scripts of: " + ", ".join(stale))
+    if old_key:
+        print("the build key of sw.js does not match the published pages (open pages would not offer the update)")
+    if stale or old_key:
         print("  fix: python3 -I scripts/sync-version.py")
         return 1
     print("CSP script-src hashes match the inline scripts of: " + (", ".join(ok) or "(no page has a hash-based script-src)"))
+    print("sw.js build key matches the published pages")
     return 0
 
 
@@ -199,6 +218,14 @@ if "--check-csp" in sys.argv:
     sys.exit(check_csp_only())
 if "--check-template" in sys.argv:
     sys.exit(check_template())
+if "--stamp" in sys.argv:
+    args = sys.argv[sys.argv.index("--stamp") + 1:]
+    if len(args) < 2:
+        sys.exit("sync-version: --stamp needs a sw.js and its page(s)")
+    w = pathlib.Path(args[0])
+    w.write_text(stamp_key(w.read_text(encoding="utf-8"), [pathlib.Path(a).read_text(encoding="utf-8") for a in args[1:]]), encoding="utf-8")
+    print(f"{w}: build key written")
+    sys.exit(0)
 if "--page" in sys.argv:
     i = sys.argv.index("--page")
     if i + 1 >= len(sys.argv):
@@ -269,6 +296,11 @@ if changed_version:
 for rel in CFG.get("html", ["index.html"]):
     p = pages / rel
     put(p, refresh_csp_hashes(read(p)), "CSP script-src hashes")
+
+# 6. the build key in the cache name of the published service worker follows the final text of the pages
+worker = pages / "sw.js"
+if worker.exists():
+    put(worker, stamp_key(read(worker), [read(pages / rel) for rel in CFG.get("html", ["index.html"])]), "build key")
 
 if CHECK:
     if notes:

@@ -22,4 +22,6 @@ PY
 python3 -I scripts/sync-version.py --page dist/turbocursa.html
 python3 -I scripts/sync-version.py --page dist/turbocursa.html --check
 cp web/pwa/* dist/
+# the worker's cache name ends in a hash of the page: a republished build changes sw.js, and open pages offer "Update"
+python3 -I scripts/sync-version.py --stamp dist/sw.js dist/turbocursa.html
 echo "PWA files copied to dist/"

@@ -1,11 +1,15 @@
 // TURBOCURSA service worker: makes the game installable and playable offline.
-const CACHE = "turbocursa-1.22.1";
+// ".u…" = SHA-256 of the pages it serves (written by scripts/sync-version.py / build_web.sh): any republication changes this file, and the
+// new worker waits until the player clicks "Update" in the page (or closes every tab).
+const CACHE = "turbocursa-1.22.1.ua321c294";
+/*fff-upd*/self.addEventListener('message', e => { if (e.data && (e.data === 'SKIP_WAITING' || e.data.type === 'SKIP_WAITING')) self.skipWaiting(); });
 const FILES = ["./", "index.html", "turbocursa.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const MAX_ENTRIES = 32;
 // one cache entry per path: "?code=...", "?daily" and the like all share the page itself
 const keyOf = u => { const x = new URL(u); return x.origin + x.pathname; };
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
+  // cache: "reload" = from the server, not from the browser's HTTP cache (the new worker must not keep old files)
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {})))));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
