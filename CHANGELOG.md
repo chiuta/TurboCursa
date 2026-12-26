@@ -9,6 +9,9 @@
 - Rush Hour: grazing overtakes; every third one refills a turbo charge.
 - **Faleza** (`src/faleza.rs`; `--faleza`, web `?mode=faleza`): an endless courier run at sunset in three lanes, with jump, duck, ramps, shells to collect, a score multiplier, rounds of three missions, four unlockable outfits, tips, pause and a saved record. Original names, art and layouts.
 
+### Fixed
+- Actualizare sigură în paginile web: dacă o pagină nu se descarcă la instalarea versiunii noi, instalarea eșuează și rămân versiunea veche și cache-ul ei (înainte, „Actualizează” fără conexiune pierdea copia offline a paginii).
+
 ## 1.22.1
 
 ### Fixed (adversarial audit of 1.22.0)

@@ -9,7 +9,12 @@ const MAX_ENTRIES = 32;
 const keyOf = u => { const x = new URL(u); return x.origin + x.pathname; };
 self.addEventListener("install", e => {
   // cache: "reload" = from the server, not from the browser's HTTP cache (the new worker must not keep old files)
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {})))));
+  // the pages are essential: if one cannot be fetched, the install fails and the old worker and cache stay (a 404 for the landing page is not a
+  // failure: the dist/ build has none); manifest and icons are optional
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(new Request(f, { cache: "reload" })).then(res => {
+    if (res.ok) return c.put(f, res);
+    if (res.status !== 404 || f === "turbocursa.html") throw new Error(f + " " + res.status);
+  }).catch(err => { if (!/^(manifest|icon)/.test(f)) throw err; })))));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
