@@ -14,6 +14,7 @@ Nouăsprezece peisaje generate: pădure, deșert, amurg, copaci-lume colosali cu
 
 - Nativ: `cargo run --release --features native --bin turbo` (adaugă `--versus` pentru 2 jucători, `--daily` pentru pista zilei, `--seed N` pentru o pistă fixă, `--lang xx` pentru limbă).
 - Web: `./build_web.sh` produce un singur fișier offline `dist/turbocursa.html` (comenzi tactile, selector de limbă, scor maxim). Parametri: `?versus`, `?daily`, `?seed=N`, `?lang=xx`.
+- Versiune nouă? `turbocursa check-update` întreabă `api.github.com` (GitHub îți vede adresa IP) dacă există o versiune mai nouă și afișează linkul. Rulează doar când o tastezi, nu descarcă nimic și are nevoie de `curl`-ul sistemului. Nimic altceva din joc nu folosește rețeaua.
 - Comenzi: săgeți sau WASD, Space = turbo, Enter = reîncepe, M = fără sunet. Jucătorul 2: WASD + Shift stânga.
 - Interfață și documentație: English, Română, Français, Italiano, Español, Português, Deutsch, Magyar. Textul din joc folosește un font pixelat; diacriticele sunt desenate ca un semn deasupra literei.
 - Moduri: `--mode campaign|timetrial|endless|rush|collector|slalom|mirror|blackout|zen`, `--cpu` (întrecere cu un rival calculator), `--versus` (2 jucători); web: `?mode=NUME`. · `--career` (divizii, campionate și cupe, cu salvare)

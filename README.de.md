@@ -14,6 +14,7 @@ Neunzehn erzeugte Landschaften: Wald, Wüste, Abenddämmerung, kolossale Weltenb
 
 - Nativ: `cargo run --release --features native --bin turbo` (mit `--versus` für 2 Spieler, `--daily` für die Tagesetappe, `--seed N` für eine feste Etappe, `--lang xx` für die Sprache).
 - Web: `./build_web.sh` erzeugt eine einzelne Offline-Datei `dist/turbocursa.html` (Touch-Steuerung, Sprachauswahl, persönliche Bestleistung). Parameter: `?versus`, `?daily`, `?seed=N`, `?lang=xx`.
+- Neue Version? `turbocursa check-update` fragt bei `api.github.com` nach (GitHub sieht deine IP-Adresse), ob es eine neuere Version gibt, und gibt den Link aus. Das passiert nur, wenn du den Befehl eingibst; es wird nichts heruntergeladen, und das `curl` des Systems wird benötigt. Sonst nutzt nichts im Spiel das Netzwerk.
 - Steuerung: Pfeiltasten oder WASD, Leertaste = Turbo, Enter = neu starten, M = stumm. Spieler 2: WASD + linke Umschalttaste.
 - Oberfläche und Dokumentation: English, Română, Français, Italiano, Español, Português, Deutsch, Magyar. Der Spieltext nutzt eine Pixelschrift; Akzente werden als Zeichen über dem Buchstaben gezeichnet.
 - Modi: `--mode campaign|timetrial|endless|rush|collector|slalom|mirror|blackout|zen`, `--cpu` (Rennen gegen einen Computergegner), `--versus` (2 Spieler); Web: `?mode=NAME`. · `--career` (Divisionen, Meisterschaften und Pokale, mit Speicherstand)

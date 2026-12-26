@@ -250,6 +250,7 @@ const KNOWN_FLAGS: &[&str] = &[
 const USAGE: &str = "TURBOCURSA - pseudo-3D arcade racer
 
 Usage: turbocursa [OPTIONS]
+       turbocursa check-update [--lang xx]   is there a newer version? (asks api.github.com, which sees your IP; downloads nothing)
 
 Play:    --faleza  --daily  --weekly  --career  --rally  --tour  --champ 7|10|15|TCC1-...  --design  --code TCS1-...
 Modes:   --mode campaign|timetrial|endless|rush|collector|slalom|mirror|blackout|zen
@@ -264,6 +265,27 @@ Other:   -h, --help  -V, --version
 
 In a race: arrows steer, Space turbo, Esc pause (Enter restarts, Esc resumes), P photo mode.
 ";
+
+/// Interface language: --lang xx, else $LC_ALL / $LANG, else English.
+fn ui_lang(args: &[String]) -> turbocursa::i18n::Lang {
+    args.iter()
+        .position(|a| a == "--lang")
+        .and_then(|i| args.get(i + 1).cloned())
+        .or_else(|| std::env::var("LC_ALL").ok())
+        .or_else(|| std::env::var("LANG").ok())
+        .and_then(|s| turbocursa::i18n::Lang::parse(&s))
+        .unwrap_or(turbocursa::i18n::Lang::En)
+}
+
+/// `turbocursa check-update`: says who is contacted, asks, reports. Exit code 0 when answered.
+fn check_update(lang: turbocursa::i18n::Lang) -> i32 {
+    use turbocursa::update::{self, Outcome};
+    let current = env!("CARGO_PKG_VERSION");
+    println!("{}", update::notice(lang));
+    let outcome = update::check(current);
+    println!("{}", update::message(&outcome, current, lang));
+    i32::from(!matches!(outcome, Outcome::Latest | Outcome::Newer(_)))
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -281,6 +303,15 @@ fn main() {
     {
         eprintln!("turbocursa: unknown option '{bad}'\nTry 'turbocursa --help'.");
         std::process::exit(2);
+    }
+    // `check-update`: the one thing that uses the network, and only when typed
+    let first = if args.first().is_some_and(|a| a == "--lang") {
+        2
+    } else {
+        0
+    };
+    if args.get(first).is_some_and(|a| a == "check-update") {
+        std::process::exit(check_update(ui_lang(&args)));
     }
     if let Some(i) = args.iter().position(|a| a == "--res") {
         if args
@@ -776,16 +807,7 @@ fn main() {
                 turbocursa::game::Mode::from_index(d.mode)
             })
         });
-    // interface language: --lang xx, else $LC_ALL / $LANG, else English
-    let lang = args
-        .iter()
-        .position(|a| a == "--lang")
-        .and_then(|i| args.get(i + 1).cloned())
-        .or_else(|| std::env::var("LC_ALL").ok())
-        .or_else(|| std::env::var("LANG").ok())
-        .and_then(|s| turbocursa::i18n::Lang::parse(&s))
-        .unwrap_or(turbocursa::i18n::Lang::En);
-    turbocursa::i18n::set_lang(lang);
+    turbocursa::i18n::set_lang(ui_lang(&args));
     // --daily: the stage of the day, with the same vehicle, level and conditions for everybody
     let mut seed: u64 = if let Some(d) = daily_cfg {
         d.seed

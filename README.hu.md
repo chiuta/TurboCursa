@@ -14,6 +14,7 @@ Tizenkilenc generált táj: erdő, sivatag, alkony, a felhőkben rejtőző koron
 
 - Natív: `cargo run --release --features native --bin turbo` (`--versus` 2 játékoshoz, `--daily` a nap szakaszához, `--seed N` rögzített szakaszhoz, `--lang xx` a nyelvhez).
 - Web: a `./build_web.sh` egyetlen offline fájlt készít: `dist/turbocursa.html` (érintésvezérlés, nyelvválasztó, egyéni rekord). Paraméterek: `?versus`, `?daily`, `?seed=N`, `?lang=xx`.
+- Új verzió? A `turbocursa check-update` megkérdezi az `api.github.com` címet (a GitHub látja az IP-címedet), hogy van-e újabb kiadás, és kiírja a linket. Csak akkor fut, ha beírod, semmit sem tölt le, és a rendszer `curl` programja kell hozzá. A játékban semmi más nem használja a hálózatot.
 - Vezérlés: nyilak vagy WASD, Szóköz = turbó, Enter = újra, M = néma. 2. játékos: WASD + bal Shift.
 - Felület és dokumentáció: English, Română, Français, Italiano, Español, Português, Deutsch, Magyar. A játékszöveg pixelbetűt használ; az ékezeteket a betű fölé rajzolt jel jelzi.
 - Módok: `--mode campaign|timetrial|endless|rush|collector|slalom|mirror|blackout|zen`, `--cpu` (verseny számítógépes riválissal), `--versus` (2 játékos); web: `?mode=NÉV`. · `--career` (divíziók, bajnokságok és kupák, mentéssel)

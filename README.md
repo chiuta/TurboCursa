@@ -14,6 +14,7 @@ Nineteen generated landscapes: forest, desert, dusk, colossal world-trees whose 
 
 - Native: `cargo run --release --features native --bin turbo` (add `--versus` for 2 players, `--daily` for the daily stage, `--seed N` for a fixed stage, `--lang xx` for the language).
 - Web: `./build_web.sh` produces one offline file `dist/turbocursa.html` (touch controls, language selector, personal best). Parameters: `?versus`, `?daily`, `?seed=N`, `?lang=xx`.
+- New version? `turbocursa check-update` asks `api.github.com` (GitHub sees your IP address) whether a newer release exists and prints the link. It runs only when you type it, downloads nothing and needs the system `curl`. Nothing else in the game uses the network.
 - Controls: arrows or WASD, Space = turbo, Enter = retry, M = mute. Player 2: WASD + Left Shift.
 - Interface and documentation: English, Română, Français, Italiano, Español, Português, Deutsch, Magyar. In-game text uses a pixel font; accents are drawn as a mark above the letter.
 - Modes: `--mode campaign|timetrial|endless|rush|collector|slalom|mirror|blackout|zen`, `--cpu` (race a computer rival), `--versus` (2 players); web: `?mode=NAME`. Career: `--career` (divisions, leagues and cups, saved)

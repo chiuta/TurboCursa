@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.23.0
 
 ### Added
+- `turbocursa check-update`: la cerere, întreabă `api.github.com` (care vede adresa IP) dacă există o versiune mai nouă și afișează linkul spre pagina de versiuni; nu descarcă și nu instalează nimic, folosește `curl`-ul sistemului (`src/update.rs`, 8 limbi). Nimic nu se verifică automat.
 - Actualizare automată v2 în paginile web: după orice republicare apare bara „Este disponibilă o versiune nouă” (8 limbi); versiunea nouă se caută la deschidere și la revenirea în filă, iar pagina se reîncarcă doar după „Actualizează”. Numele cache-ului din `sw.js` se termină acum în hash-ul paginilor (`scripts/sync-version.py`, `build_web.sh`).
 - Faleza: magnet, shield and double-points pick-ups, a sunset - night - dawn cycle, a saved top 5 and a two-player duel (`--duel`, `?mode=duel`).
 - Faleza: redrawn scene (2x supersampling, perspective houses, soft shadows, glows, moving water, bloom and vignette).
