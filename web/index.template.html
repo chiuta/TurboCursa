@@ -205,7 +205,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  if(q.has("daily")){modeCode=e.daily_setup(TODAY);bestKey="turbocursa.best.daily.d"+TODAY}
  else if(q.has("weekly")){modeCode=e.weekly_setup(TODAY);bestKey="turbocursa.best.weekly.w"+Math.floor(TODAY/7)}
  const startSeed=((q.has("daily")&&!q.has("seed")?e.daily_seed(TODAY):(q.has("weekly")&&!q.has("seed")?e.weekly_seed(TODAY):seed))>>>0);
- e.init(startSeed,modeCode);
+ let runSeed=startSeed;e.init(startSeed,modeCode);
  /* extras: ?music=0-3 ?mph ?players=3|4 ?pack=8-16[&inverted] ?secret=CODE; the garage lives in localStorage */
  {let again=false;
   try{const ss=localStorage.getItem("turbocursa.settings");if(ss&&ss.length<80){e.settings_load(putText(ss));again=true}}catch(x){}
@@ -231,7 +231,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  const melQ=(q.get("melody")||"").trim().slice(0,300),atlQ=q.has("atlas")?(q.get("atlas")||"0,0").replace(/[^0-9,\-]/g,"").slice(0,24):"";
  const codeQ=atlQ?"atlas:"+atlQ:melQ?"melody:"+melQ:descQ?"descent:"+descQ:wordQ?"word:"+wordQ:((scN>=1&&scN<=SHOW.length?SHOW[scN-1]:q.get("code"))||"").trim();
  if(codeQ&&codeQ.length<300){const b=new TextEncoder().encode(codeQ);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);
-  if(e.code_load(b.length)){e.set_pick(0);modeCode=e.code_mode();bestKey="turbocursa.best.code."+codeQ.slice(0,40);e.init(e.code_seed()>>>0,modeCode)}}
+  if(e.code_load(b.length)){e.set_pick(0);modeCode=e.code_mode();bestKey="turbocursa.best.code."+codeQ.slice(0,40);runSeed=e.code_seed()>>>0;e.init(runSeed,modeCode)}}
  try{const sv=localStorage.getItem("turbocursa.profile");if(sv&&sv.length<512){const b=new TextEncoder().encode(sv);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.profile_load(b.length)}}catch(x){}
  if(q.has("daily")||codeQ){const c=e.cfg_get;$("vh").value=c(0);$("lv").value=c(1);$("wx").value=c(2)-1;$("sf").value=c(3)-1;$("tm").value=c(4)}
  applyLang();
@@ -243,7 +243,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
  $("ac").addEventListener("change",()=>{location.search=navTo({colorblind:+$("ac").value>0?["off","protan","deutan","tritan","contrast"][+$("ac").value]:null})});
  $("as").addEventListener("change",()=>{location.search=navTo({assist:+$("as").value>0?$("as").value:null})});
  $("cr").addEventListener("change",()=>{location.search=navTo({car:$("cr").value||null})});
- const gkey="turbocursa.ghost."+modeCode+"."+(q.has("daily")&&!q.has("seed")?e.daily_seed(TODAY):seed);
+ const gkey="turbocursa.ghost."+modeCode+"."+runSeed;
  try{const sv=localStorage.getItem(gkey);if(sv&&sv.length<30000&&modeCode<9){const b=new TextEncoder().encode(sv);const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.ghost_load(b.length)}}catch(x){}
  if(career||e.set_pick&&modeCode<11){$("bk").style.display="";try{const sv=localStorage.getItem(saveKey);
   if(sv){const b=new TextEncoder().encode(sv);if(b.length<65536){const p=e.buf_ptr(b.length);new Uint8Array(e.memory.buffer,p,b.length).set(b);e.career_load(b.length)}}}catch(x){}}
@@ -368,7 +368,7 @@ WebAssembly.instantiate(bytes,{}).then(({instance})=>{
   if(st!==prevState&&st!==2)e.set_best(bestVal());
   if(st!==prevState&&st===2){const s=e.score();if(s>bestVal()){try{localStorage.setItem(bestKey,String(s))}catch(x){}applyLang()}}
   prevState=st;
-  {const n=e.ghost_save();if(n){try{const p=e.buf_ptr(n);const code=new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)),f=code.split(";");if(f.length>=3&&/^\d+$/.test(f[1]+f[2]))localStorage.setItem("turbocursa.ghost."+f[2]+"."+f[1],code)}catch(x){}}}
+  {const n=e.ghost_save();if(n){try{const p=e.buf_ptr(n);const code=new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)),f=code.split(";");if(f.length>=3&&/^\d+$/.test(f[1]+f[2])){const k="turbocursa.ghost."+f[2]+"."+f[1],o=(localStorage.getItem(k)||"").split(";");if(!(+o[4]>0)||+f[4]<+o[4]||(+f[4]===+o[4]&&+f[5]>+o[5]))localStorage.setItem(k,code)}}catch(x){}}}
   {const n=e.daily_code();if(n){const p=e.buf_ptr(n);const m=$("msg");m.hidden=false;m.textContent=I18N[lang].daily_code+": "+new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n));setTimeout(()=>{m.hidden=true},12000)}}
   {const n=e.badges_new();if(n){const p=e.buf_ptr(n);const m=$("msg");m.hidden=false;m.textContent="★ "+new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n));setTimeout(()=>{m.hidden=true},6000)}}
   {const n=e.settings_save();if(n){try{const p=e.buf_ptr(n);localStorage.setItem("turbocursa.settings",new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))}catch(x){}}}
